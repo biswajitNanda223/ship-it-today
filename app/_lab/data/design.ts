@@ -324,7 +324,7 @@ const shardNodes: DesignLesson["nodes"] = [
 ];
 const sharding: DesignLesson = {
   slug: "sharding",
-  module: "Data",
+  module: "Data & Storage",
   title: "Sharding & consistent hashing",
   blurb: "Split one huge dataset across many machines without moving everything when you grow.",
   minutes: 10,
@@ -407,7 +407,7 @@ const sharding: DesignLesson = {
 /* 5 ─ Data: replication ───────────────────────────────────────── */
 const replication: DesignLesson = {
   slug: "replication",
-  module: "Data",
+  module: "Data & Storage",
   title: "Replication & failover",
   blurb: "Keep copies of your data, serve reads from them, and survive a crash.",
   minutes: 10,
@@ -760,7 +760,9 @@ const cdn: DesignLesson = {
   ],
 };
 
-export const designLessons: DesignLesson[] = [journey, loadBalancing, caching, cdn, sharding, replication, queues, rateLimiting];
+import { designLessons2 } from "./design2";
 
-export const designModules = [...new Set(designLessons.map((l) => l.module))];
+export const designLessons: DesignLesson[] = [journey, loadBalancing, caching, cdn, sharding, replication, queues, rateLimiting, ...designLessons2];
+
+export const designModules = ["Foundations", "Scaling", "Data & Storage", "Communication", "Reliability", "Architecture", "Security", "Shipping", "Whole Systems"];
 export const getDesign = (slug: string) => designLessons.find((l) => l.slug === slug);

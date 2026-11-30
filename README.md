@@ -4,7 +4,8 @@ An animated, interactive engineering world for learning high-level design, low-l
 
 ## What is included
 
-- **Systems Lab** (`/lab`): eight step-through system design lessons and ten byte-level protocol lessons in one persistent shell, with a command palette, dark theme, progress tracking and full offline support
+- **System Design** (`/system-design`): a 22-lesson interactive course with Practice, Design Lab and Cheatsheets
+- **Protocol Explorer** (`/protocols`): 20 protocols with network and sequence views, a packet table and a byte-level decoder, plus OSI filter, diagram-only and fullscreen modes
 - Interactive capacity lab with live traffic, replica, cache, utilization, and p95-latency predictions
 - REST, GraphQL, and WebSocket API dojo with animated request flow
 - GenAI backend studio covering AI gateways, RAG, streaming, tool execution, semantic caching, fallbacks, safety, evaluation, and cost controls
@@ -109,26 +110,26 @@ The demo API intentionally uses in-memory course data. For production, add Postg
 
 MIT
 
-## Systems Lab
+## System Design and Protocol Explorer
 
-`/lab` merges two learning tools into one app shell:
+Two separate products, each with its own shell, navigation and branding, built on one shared engine in `app/_lab`:
 
-- **Design studio** (`/lab/design/*`): load balancing, caching, CDNs, sharding, replication, queues and rate limiting as animated diagrams with live latency, load and error metrics.
-- **Protocol explorer** (`/lab/protocols/*`): ARP, ICMP, UDP, TCP, DHCP, DNS, HTTP, WebSocket, SMTP and TLS as a network view or sequence diagram, a packet table, and a byte-by-byte decoder. Packet bytes, lengths and checksums are computed in `app/lab/bytes.ts`, and `npm run lab:test` verifies them.
-
-Keyboard: `←`/`→` step, `space` play or pause, `r` replay, `/` or `⌘K` search.
+- **`/system-design`**: 22 step-through lessons in 9 modules (foundations, scaling, data and storage, communication, reliability, architecture, security, shipping, whole systems; the last three are still to come). Includes **Practice** (a saved quiz), **Design Lab** (a live capacity simulator that redraws the architecture as you toggle building blocks) and **Cheatsheets**.
+- **`/protocols`**: ARP, ICMP, IP, IPv6, UDP, TCP, QUIC, DHCP, DNS, NTP, BGP, HTTP, HTTPS, WebSocket, SMTP, IMAP, FTP, TLS, SSH and Wi-Fi. Filter by group or OSI layer, view as a network or sequence diagram, and open any packet to read its bytes field by field. Packet bytes, lengths and checksums are computed in `app/_lab/bytes.ts` and verified by `npm run lab:test`.
+- **Modes and shortcuts:** diagram-only (`d`), protocol list toggle (`l`), fullscreen (`f`), shortcuts (`?`), search (`/` or `⌘K`), step with `←` `→`, play with `space`.
+- **Languages:** the interface is available in 11 languages including right-to-left Arabic and Hebrew. Lesson prose is English for now.
+- The earlier `/lab` URLs redirect permanently to the new routes.
 
 ### Browser caching
 
 | Layer | What | How |
 | --- | --- | --- |
 | HTTP | Lesson pages | `s-maxage` + `stale-while-revalidate` (see `next.config.ts`) |
-| HTTP | `/sw.js`, manifest, icons | `must-revalidate`, one day, and immutable respectively |
+| HTTP | `/sw.js`, manifests, icons | `must-revalidate`, one day, and immutable respectively |
 | Service worker | `/_next/static/*` | cache-first (content-hashed, safe forever) |
-| Service worker | Lesson documents | stale-while-revalidate, warmed for all lessons after first load |
+| Service worker | Lesson documents | stale-while-revalidate, warmed for every lesson after first load |
 | Service worker | RSC payloads | network-first with a 4 s timeout, cache fallback |
 | In app | Route code and data | every lesson route is prefetched when the browser is idle |
-| In app | Progress, theme, speed, sidebar state | `localStorage` through `useSyncExternalStore` (`app/lab/store.ts`) |
+| In app | Progress, theme, speed, language, quiz answers | `localStorage` through `useSyncExternalStore` (`app/_lab/store.ts`) |
 
 The service worker (`app/sw.js/route.ts`) is generated at build time with a per-deploy cache version, so a release never serves chunks from an older build. It only registers in production.
-

@@ -1,8 +1,18 @@
 import type { NextConfig } from "next";
 
+const pageCache = "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400";
+
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   poweredByHeader: false,
+  async redirects() {
+    // the first release lived at /lab as one merged app; keep old links working
+    return [
+      { source: "/lab", destination: "/system-design", permanent: true },
+      { source: "/lab/design/:slug", destination: "/system-design/:slug", permanent: true },
+      { source: "/lab/protocols/:slug", destination: "/protocols/:slug", permanent: true },
+    ];
+  },
   async headers() {
     return [
       // the service worker must always be revalidated, or updates never reach users
@@ -13,14 +23,14 @@ const nextConfig: NextConfig = {
           { key: "Service-Worker-Allowed", value: "/" },
         ],
       },
-      { source: "/manifest.webmanifest", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      { source: "/manifest-:name.webmanifest", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       // icons are replaced by renaming, never in place
       { source: "/icons/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // lesson pages are static: the CDN may serve them instantly and refresh behind the scenes
-      {
-        source: "/lab/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" }],
-      },
+      { source: "/system-design/:path*", headers: [{ key: "Cache-Control", value: pageCache }] },
+      { source: "/system-design", headers: [{ key: "Cache-Control", value: pageCache }] },
+      { source: "/protocols/:path*", headers: [{ key: "Cache-Control", value: pageCache }] },
+      { source: "/protocols", headers: [{ key: "Cache-Control", value: pageCache }] },
     ];
   },
 };

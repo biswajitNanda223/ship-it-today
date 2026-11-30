@@ -133,4 +133,6 @@ export interface ProtocolLesson {
   edges: SceneEdge[];
   stages: Stage[];
   takeaways: string[];
+  /** OSI layers this protocol lives at (1 physical … 7 application) */
+  osi?: number[];
 }

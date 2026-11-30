@@ -1,0 +1,30 @@
+{
+  "name": "Ship It Today \u2014 Protocol Explorer",
+  "short_name": "Protocol Explorer",
+  "description": "Watch the internet work, packet by packet, with every packet decoded byte by byte. Works offline.",
+  "start_url": "/protocols",
+  "scope": "/protocols",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#f6f4ef",
+  "icons": [
+    {
+      "src": "/icons/lab-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/lab-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/lab-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

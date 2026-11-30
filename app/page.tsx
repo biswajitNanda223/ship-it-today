@@ -330,7 +330,8 @@ export default function Home() {
           <a href="#api-academy">APIs</a>
           <a href="#patterns">Patterns</a>
           <a href="#lab">Scale Lab</a>
-          <Link href="/lab">Systems Lab</Link>
+          <Link href="/system-design">System Design</Link>
+          <Link href="/protocols">Protocols</Link>
         </div>
         <div className="nav-actions">
           <span className="xp-pill">⚡ {xp.toLocaleString()} XP</span>

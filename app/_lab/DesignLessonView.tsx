@@ -6,6 +6,7 @@ import { Icon, SpeedControl } from "./Controls";
 import { useHotkeys, useInterval } from "./hooks";
 import { MetricBar } from "./Metrics";
 import { Stage } from "./Stage";
+import { useT } from "./i18n";
 import { setPrefs, usePrefs } from "./store";
 import type { DesignLesson } from "./types";
 
@@ -19,6 +20,7 @@ interface Props {
 
 export function DesignLessonView({ lesson, index, total, prev, next }: Props) {
   const { speed, done } = usePrefs();
+  const t = useT();
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [runs, setRuns] = useState(0);
@@ -94,7 +96,7 @@ export function DesignLessonView({ lesson, index, total, prev, next }: Props) {
     <div className="lab-lesson">
       <header className="lab-lesson-head">
         <div className="lab-crumbs">
-          <Link href="/lab">Lab</Link>
+          <Link href="/system-design">{t("learn")}</Link>
           <span>/</span>
           <span>{lesson.module}</span>
           <span>/</span>
@@ -119,7 +121,7 @@ export function DesignLessonView({ lesson, index, total, prev, next }: Props) {
             <span className="lab-chip">{lesson.minutes} min</span>
             <span className="lab-chip">{lesson.level}</span>
             <span className="lab-chip purple">{lesson.steps.length} steps</span>
-            {isDone && <span className="lab-chip lime">✓ done</span>}
+            {isDone && <span className="lab-chip lime">✓ {t("done")}</span>}
           </div>
         </div>
         <p className="lab-lede">{lesson.blurb}</p>
@@ -131,10 +133,10 @@ export function DesignLessonView({ lesson, index, total, prev, next }: Props) {
             <MetricBar defs={lesson.metricDefs} values={metrics} />
             <div className="lab-stage-actions">
               <button type="button" className="lab-btn" onClick={() => { go(0); setPlaying(true); }}>
-                <Icon name="replay" /> Replay
+                <Icon name="replay" /> {t("replay")}
               </button>
               <button type="button" className="lab-btn" onClick={() => setPlaying((p) => !p)} aria-pressed={playing}>
-                <Icon name={playing ? "pause" : "play"} /> {playing ? "Pause" : "Play"}
+                <Icon name={playing ? "pause" : "play"} /> {playing ? t("pause") : t("play")}
               </button>
             </div>
           </div>
@@ -143,7 +145,7 @@ export function DesignLessonView({ lesson, index, total, prev, next }: Props) {
           </div>
           <div className="lab-timeline" role="tablist" aria-label="Steps">
             <div className="lab-timeline-meta">
-              <span>In this lesson</span>
+              <span>{t("inThisLesson")}</span>
               <SpeedControl />
             </div>
             <ol>
@@ -163,7 +165,7 @@ export function DesignLessonView({ lesson, index, total, prev, next }: Props) {
           <div className="lab-card lab-narrative" ref={bodyRef}>
             <div className="lab-narr-head">
               <span className="lab-kicker">
-                Step {step + 1} / {lesson.steps.length}
+                {t("stepOf")} {step + 1} / {lesson.steps.length}
               </span>
             </div>
             <div key={step} className="lab-enter">
@@ -173,7 +175,7 @@ export function DesignLessonView({ lesson, index, total, prev, next }: Props) {
               ))}
               {s.callout && (
                 <div className={`lab-callout ${s.callout.kind}`}>
-                  <b>{s.callout.kind === "insight" ? "Key idea" : s.callout.kind === "tip" ? "Tip" : "Watch out"}</b>
+                  <b>{s.callout.kind === "insight" ? t("keyIdea") : s.callout.kind === "tip" ? t("tip") : t("watchOut")}</b>
                   <span>{s.callout.text}</span>
                 </div>
               )}
@@ -189,26 +191,26 @@ export function DesignLessonView({ lesson, index, total, prev, next }: Props) {
             </div>
             <div className="lab-narr-nav">
               <button type="button" className="lab-btn" disabled={step === 0} onClick={() => go(step - 1)}>
-                <Icon name="back" /> Back
+                <Icon name="back" /> {t("back")}
               </button>
               {step < last ? (
                 <button type="button" className="lab-btn primary" onClick={() => go(step + 1)}>
-                  Next: {lesson.steps[step + 1].short} <Icon name="next" />
+                  {t("next")}: {lesson.steps[step + 1].short} <Icon name="next" />
                 </button>
               ) : next ? (
                 <Link className="lab-btn primary" href={next.href}>
-                  Next lesson <Icon name="next" />
+                  {t("nextLesson")} <Icon name="next" />
                 </Link>
               ) : (
-                <Link className="lab-btn primary" href="/lab">
-                  Finish <Icon name="next" />
+                <Link className="lab-btn primary" href="/system-design">
+                  {t("finish")} <Icon name="next" />
                 </Link>
               )}
             </div>
           </div>
 
           <div className="lab-card">
-            <span className="lab-kicker">You&apos;ll learn</span>
+            <span className="lab-kicker">{t("youllLearn")}</span>
             <ul className="lab-checks">
               {lesson.learn.map((l, i) => (
                 <li key={l} className={checked(i) ? "on" : ""}>

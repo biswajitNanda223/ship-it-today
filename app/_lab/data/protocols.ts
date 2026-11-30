@@ -920,7 +920,11 @@ const smtp: ProtocolLesson = (() => {
   };
 })();
 
-export const protocolLessons: ProtocolLesson[] = [arp, icmp, udpLesson, tcpLesson, dhcp, dnsLesson, httpLesson, wsLesson, smtp, tlsLesson];
+const OSI: Record<string, number[]> = { arp: [2], icmp: [3], udp: [4], tcp: [4], dhcp: [7], dns: [7], http: [7], websocket: [7], smtp: [7], tls: [6] };
+import { protocolLessons2 } from "./protocols2";
+
+const base10: ProtocolLesson[] = [arp, icmp, udpLesson, tcpLesson, dhcp, dnsLesson, httpLesson, wsLesson, smtp, tlsLesson, ...protocolLessons2];
+export const protocolLessons: ProtocolLesson[] = base10.map((l) => ({ ...l, osi: l.osi ?? OSI[l.slug] ?? [7] }));
 
 export const protocolGroups: { id: ProtocolLesson["group"]; label: string }[] = [
   { id: "core", label: "Core" },

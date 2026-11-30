@@ -7,6 +7,7 @@ import { useHotkeys, useInterval } from "./hooks";
 import { HexDump } from "./HexDump";
 import { Sequence } from "./Sequence";
 import { Stage } from "./Stage";
+import { useT } from "./i18n";
 import { setPrefs, usePrefs } from "./store";
 import type { Flow, Packet, ProtocolLesson } from "./types";
 
@@ -22,6 +23,7 @@ const fmtSize = (n: number) => (n ? `${n.toLocaleString("en-US")} B` : "—");
 
 export function ProtocolLessonView({ lesson, index, total, prev, next }: Props) {
   const { speed, done } = usePrefs();
+  const t = useT();
   const [stage, setStage] = useState(0);
   const [selected, setSelected] = useState(0);
   const [view, setView] = useState<"network" | "sequence">("network");
@@ -97,7 +99,7 @@ export function ProtocolLessonView({ lesson, index, total, prev, next }: Props) 
     <div className="lab-lesson">
       <header className="lab-lesson-head">
         <div className="lab-crumbs">
-          <Link href="/lab">Lab</Link>
+          <Link href="/protocols">{t("protocolList")}</Link>
           <span>/</span>
           <span className="cap">{lesson.group}</span>
           <span>/</span>
@@ -112,7 +114,7 @@ export function ProtocolLessonView({ lesson, index, total, prev, next }: Props) 
           <div className="lab-chips">
             <span className="lab-chip purple">{lesson.stages.length} stages</span>
             <span className="lab-chip">{all.length} packets</span>
-            {isDone && <span className="lab-chip lime">✓ done</span>}
+            {isDone && <span className="lab-chip lime">✓ {t("done")}</span>}
           </div>
         </div>
         <p className="lab-lede">{lesson.blurb}</p>
@@ -123,10 +125,10 @@ export function ProtocolLessonView({ lesson, index, total, prev, next }: Props) 
           <div className="lab-stage-top">
             <div className="lab-seg" role="tablist" aria-label="View">
               <button type="button" role="tab" aria-selected={view === "network"} className={view === "network" ? "on" : ""} onClick={() => setView("network")}>
-                Network
+                {t("network")}
               </button>
               <button type="button" role="tab" aria-selected={view === "sequence"} className={view === "sequence" ? "on" : ""} onClick={() => setView("sequence")}>
-                Sequence
+                {t("sequence")}
               </button>
             </div>
             <div className="lab-stage-actions">
@@ -135,13 +137,13 @@ export function ProtocolLessonView({ lesson, index, total, prev, next }: Props) 
                 <Icon name="back" />
               </button>
               <button type="button" className="lab-btn primary" onClick={() => setPlaying((p) => !p)} aria-pressed={playing}>
-                <Icon name={playing ? "pause" : "play"} /> {playing ? "Pause" : "Play"}
+                <Icon name={playing ? "pause" : "play"} /> {playing ? t("pause") : t("play")}
               </button>
               <button type="button" className="lab-btn" onClick={() => go(stage + 1)} disabled={stage === last}>
-                <Icon name="step" /> Step
+                <Icon name="step" /> {t("step")}
               </button>
               <button type="button" className="lab-btn" onClick={() => { setPlaying(false); go(0); }}>
-                <Icon name="replay" /> Reset
+                <Icon name="replay" /> {t("reset")}
               </button>
             </div>
           </div>
@@ -171,7 +173,7 @@ export function ProtocolLessonView({ lesson, index, total, prev, next }: Props) 
 
           <div className="lab-packets" ref={tableRef}>
             <div className="lab-packets-head">
-              <span className="lab-kicker">Packet flow</span>
+              <span className="lab-kicker">{t("packetFlow")}</span>
               <span className="lab-legend">
                 <i className="tone-req" />request <i className="tone-res" />response <i className="tone-ctl" />control <i className="tone-data" />data <i className="tone-err" />error
               </span>
@@ -211,7 +213,7 @@ export function ProtocolLessonView({ lesson, index, total, prev, next }: Props) 
 
         <aside className="lab-side" aria-live="polite">
           <div className="lab-card">
-            <span className="lab-kicker">Protocol overview</span>
+            <span className="lab-kicker">{t("overview")}</span>
             <dl className="lab-facts">
               {lesson.facts.map(([k, v]) => (
                 <div key={k}>
@@ -225,7 +227,7 @@ export function ProtocolLessonView({ lesson, index, total, prev, next }: Props) 
           <div className="lab-card lab-narrative">
             <div className="lab-narr-head">
               <span className="lab-kicker">
-                Stage {stage + 1} / {lesson.stages.length}
+                {t("stage")} {stage + 1} / {lesson.stages.length}
               </span>
             </div>
             <div key={stage} className="lab-enter">
@@ -234,19 +236,19 @@ export function ProtocolLessonView({ lesson, index, total, prev, next }: Props) 
             </div>
             <div className="lab-narr-nav">
               <button type="button" className="lab-btn" disabled={stage === 0} onClick={() => go(stage - 1)}>
-                <Icon name="back" /> Back
+                <Icon name="back" /> {t("back")}
               </button>
               {stage < last ? (
                 <button type="button" className="lab-btn primary" onClick={() => go(stage + 1)}>
-                  Next: {lesson.stages[stage + 1].short} <Icon name="next" />
+                  {t("next")}: {lesson.stages[stage + 1].short} <Icon name="next" />
                 </button>
               ) : next ? (
                 <Link className="lab-btn primary" href={next.href}>
-                  Next protocol <Icon name="next" />
+                  {t("nextProtocol")} <Icon name="next" />
                 </Link>
               ) : (
-                <Link className="lab-btn primary" href="/lab">
-                  Finish <Icon name="next" />
+                <Link className="lab-btn primary" href="/protocols">
+                  {t("finish")} <Icon name="next" />
                 </Link>
               )}
             </div>
@@ -254,7 +256,7 @@ export function ProtocolLessonView({ lesson, index, total, prev, next }: Props) 
 
           <div className="lab-card">
             <div className="lab-narr-head">
-              <span className="lab-kicker">Packet decode</span>
+              <span className="lab-kicker">{t("packetDecode")}</span>
               {sel && <span className="lab-pill">#{selected + 1}</span>}
             </div>
             {sel ? (
@@ -272,7 +274,7 @@ export function ProtocolLessonView({ lesson, index, total, prev, next }: Props) 
           </div>
 
           <div className="lab-card">
-            <span className="lab-kicker">Key takeaways</span>
+            <span className="lab-kicker">{t("takeaways")}</span>
             <ul className="lab-checks plain">
               {lesson.takeaways.map((t) => (
                 <li key={t}>

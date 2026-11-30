@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { designLessons } from "../app/lab/data/design";
-import { protocolLessons } from "../app/lab/data/protocols";
+import { designLessons } from "../app/_lab/data/design";
+import { protocolLessons } from "../app/_lab/data/protocols";
 
 const sum16 = (b: number[]) => {
   let s = 0;

@@ -12,10 +12,17 @@ export interface Prefs {
   done: Record<string, true>;
   last: string | null;
   collapsed: Record<string, boolean>;
+  lang: string;
+  /** protocol explorer: hide everything except the diagram */
+  diagramOnly: boolean;
+  /** protocol explorer: hide the protocol list */
+  listHidden: boolean;
+  /** practice answers: question id -> chosen option index */
+  answers: Record<string, number>;
 }
 
 const KEY = "ship-it-today:lab:v1";
-const DEFAULTS: Prefs = { theme: "system", speed: 1, done: {}, last: null, collapsed: {} };
+const DEFAULTS: Prefs = { theme: "system", speed: 1, done: {}, last: null, collapsed: {}, lang: "en", diagramOnly: false, listHidden: false, answers: {} };
 
 let state: Prefs = DEFAULTS;
 let loaded = false;
