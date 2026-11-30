@@ -1,5 +1,7 @@
 import { designLessons, designModules } from "./data/design";
 import { protocolLessons } from "./data/protocols";
+import { networkingDocs } from "./docs/networkingDocs";
+import { systemDesignDocs } from "./docs/systemDesignDocs";
 import type { Mode } from "./types";
 
 /** Light-weight, serialisable index of every lesson: what the sidebar, search and home pages need. */
@@ -47,3 +49,17 @@ export const protocolCatalog: CatalogItem[] = protocolLessons.map<CatalogItem>((
 }));
 
 export const catalog = [...designCatalog, ...protocolCatalog];
+
+const docItem = (mode: Mode, base: string, d: { slug: string; title: string; summary: string; tags: string[]; minutes: number }): CatalogItem => ({
+  mode,
+  slug: `docs/${d.slug}`,
+  href: `${base}/docs/${d.slug}`,
+  title: d.title,
+  blurb: d.summary,
+  group: "Docs",
+  meta: `${d.minutes} min read`,
+  keywords: d.tags.join(" ").toLowerCase(),
+});
+
+export const designDocsCatalog: CatalogItem[] = systemDesignDocs.map((d) => docItem("design", designBase, d));
+export const protocolDocsCatalog: CatalogItem[] = networkingDocs.map((d) => docItem("protocols", protocolBase, d));

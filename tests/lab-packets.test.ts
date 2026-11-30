@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { designLessons } from "../app/_lab/data/design";
 import { protocolLessons } from "../app/_lab/data/protocols";
+import { networkingDocs } from "../app/_lab/docs/networkingDocs";
+import { systemDesignDocs } from "../app/_lab/docs/systemDesignDocs";
 
 const sum16 = (b: number[]) => {
   let s = 0;
@@ -68,4 +70,24 @@ test("catalogue is complete and every stage can be drawn", () => {
     assert.ok(l.stages.length >= 3, `${l.slug} has several stages`);
     for (const st of l.stages) assert.ok(st.packets.length > 0, `${l.slug}/${st.title} has packets`);
   }
+});
+
+test("docs are well formed and their worked byte examples are correct", () => {
+  for (const docs of [systemDesignDocs, networkingDocs]) {
+    assert.equal(new Set(docs.map((d) => d.slug)).size, docs.length, "unique doc slugs");
+    for (const d of docs) {
+      assert.ok(d.blocks.filter((b) => b.t === "h2").length >= 3, `${d.slug} has sections`);
+      assert.ok(d.summary.length > 20 && d.minutes > 0, `${d.slug} has a summary and reading time`);
+    }
+  }
+  const ipv4 = networkingDocs.find((d) => d.slug === "ipv4-header-byte-by-byte");
+  const block = ipv4?.blocks.find((b) => b.t === "bytes");
+  assert.ok(block && block.t === "bytes", "IPv4 doc has a byte table");
+  const hexString = block.title.split(": ")[1].replace(/\s+/g, "");
+  const bytes = (hexString.match(/../g) ?? []).map((h) => parseInt(h, 16));
+  assert.equal(bytes.length, 20, "20-byte header");
+  assert.equal(sum16(bytes), 0xffff, "IPv4 header in the doc has a valid checksum");
+  // the table's rows must describe exactly the bytes in the title
+  const rowHex = block.rows.map((r) => r[1].replace(/\s+/g, "")).join("");
+  assert.equal(rowHex, hexString, "rows concatenate to the header");
 });

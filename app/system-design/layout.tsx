@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { designCatalog } from "../_lab/catalog";
+import { designCatalog, designDocsCatalog } from "../_lab/catalog";
 import { Shell } from "../_lab/Shell";
 import "../_lab/lab.css";
 
@@ -27,7 +27,7 @@ export default function SystemDesignLayout({ children }: { children: React.React
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      <Shell product="design" items={designCatalog} sibling={{ href: "/protocols", label: "Protocols" }}>
+      <Shell product="design" items={designCatalog} extra={designDocsCatalog} sibling={{ href: "/protocols", label: "Protocols" }}>
         {children}
       </Shell>
     </>

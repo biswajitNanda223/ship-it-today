@@ -199,6 +199,8 @@ export interface ShellProps {
   items: CatalogItem[];
   /** link into the sibling product */
   sibling: { href: string; label: string };
+  /** extra searchable pages (the written guides) */
+  extra?: CatalogItem[];
   /** progress across every lesson of this product */
   children: React.ReactNode;
 }
@@ -209,7 +211,7 @@ const TOOLS: CatalogItem[] = [
   { mode: "design", slug: "cheatsheets", href: "/system-design/cheatsheets", title: "Cheatsheets", blurb: "Numbers and rules of thumb", group: "Tools", meta: "reference", keywords: "latency numbers reference" },
 ];
 
-export function Shell({ product, items, sibling, children }: ShellProps) {
+export function Shell({ product, items, sibling, extra = [], children }: ShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const prefs = usePrefs();
@@ -240,7 +242,7 @@ export function Shell({ product, items, sibling, children }: ShellProps) {
   // offline support + warm every route once the browser is idle
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
-    const urls = [base, ...items.map((c) => c.href), ...(protocols ? [] : TOOLS.map((c) => c.href))];
+    const urls = [base, `${base}/docs`, ...items.map((c) => c.href), ...extra.map((c) => c.href), ...(protocols ? [] : TOOLS.map((c) => c.href))];
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker
         .register("/sw.js", { scope: "/" })
@@ -256,7 +258,7 @@ export function Shell({ product, items, sibling, children }: ShellProps) {
     }
     const id = window.setTimeout(warm, 1800);
     return () => window.clearTimeout(id);
-  }, [items, router, base, protocols]);
+  }, [items, extra, router, base, protocols]);
 
   useEffect(() => {
     const on = () => setFs(Boolean(document.fullscreenElement));
@@ -306,15 +308,16 @@ export function Shell({ product, items, sibling, children }: ShellProps) {
   const doneCount = items.filter((c) => prefs.done[`${c.mode}/${c.slug}`]).length;
   const pct = items.length ? doneCount / items.length : 0;
   const theme = resolveTheme(prefs.theme);
-  const paletteItems = protocols ? items : [...TOOLS, ...items];
+  const paletteItems = protocols ? [...items, ...extra] : [...TOOLS, ...items, ...extra];
 
   const navLinks = protocols
     ? []
     : ([
-        [t("learn"), base, (p: string) => p === base || (p.startsWith(base + "/") && !/\/(practice|design-lab|cheatsheets)/.test(p))],
+        [t("learn"), base, (p: string) => p === base || (p.startsWith(base + "/") && !/\/(practice|design-lab|cheatsheets|docs)/.test(p))],
         [t("practice"), `${base}/practice`, (p: string) => p.startsWith(`${base}/practice`)],
         [t("designLab"), `${base}/design-lab`, (p: string) => p.startsWith(`${base}/design-lab`)],
         [t("cheatsheets"), `${base}/cheatsheets`, (p: string) => p.startsWith(`${base}/cheatsheets`)],
+        [t("docs"), `${base}/docs`, (p: string) => p.startsWith(`${base}/docs`)],
       ] as const);
 
   const groupTabs = [
@@ -361,6 +364,12 @@ export function Shell({ product, items, sibling, children }: ShellProps) {
               </button>
             ))}
           </div>
+        )}
+
+        {protocols && (
+          <Link href={`${base}/docs`} className={`lab-docs-link${pathname.startsWith(`${base}/docs`) ? " on" : ""}`}>
+            {t("docs")}
+          </Link>
         )}
 
         <button type="button" className="lab-search" onClick={() => setPaletteOpen(true)} aria-label={protocols ? t("searchProtocols") : t("search")}>

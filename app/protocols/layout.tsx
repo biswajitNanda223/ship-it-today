@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { protocolCatalog } from "../_lab/catalog";
+import { protocolCatalog, protocolDocsCatalog } from "../_lab/catalog";
 import { Shell } from "../_lab/Shell";
 import "../_lab/lab.css";
 
@@ -26,7 +26,7 @@ export default function ProtocolsLayout({ children }: { children: React.ReactNod
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      <Shell product="protocols" items={protocolCatalog} sibling={{ href: "/system-design", label: "System design" }}>
+      <Shell product="protocols" items={protocolCatalog} extra={protocolDocsCatalog} sibling={{ href: "/system-design", label: "System design" }}>
         {children}
       </Shell>
     </>
