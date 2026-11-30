@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { LearnNav } from "../LearnNav";
+import { ApiNav } from "../ApiNav";
 
 type Category = "hospital" | "transit" | "workspace" | "food";
 type Match = { id: string; name: string; category: Category; latitude: number; longitude: number; distanceKm: number };
@@ -60,7 +60,7 @@ export default function RustGisPage() {
 
   return (
     <main className="course-page rustgis-page">
-      <LearnNav />
+      <ApiNav />
       <header className="rustgis-hero shell">
         <div>
           <span className="kicker">RUSTGIS / LIVE SPATIAL SYSTEM</span>

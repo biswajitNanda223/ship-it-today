@@ -3,8 +3,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useMemo, useState } from "react";
-import { apiLessons } from "../academy-data";
-import { LearnNav } from "../LearnNav";
+import { apiLessons } from "../../learn/academy-data";
+import { ApiNav } from "../ApiNav";
 
 const methods: Record<
   string,
@@ -88,7 +88,7 @@ export default function ApiPage() {
 
   return (
     <main className="course-page">
-      <LearnNav />
+      <ApiNav />
       <header className="course-hero shell">
         <span className="course-index">API / 03</span>
         <h1>
@@ -115,7 +115,7 @@ export default function ApiPage() {
             deduplication, asynchronous delivery, SSE updates, retries, and FastAPI implementation.
           </p>
         </div>
-        <Link href="/learn/apis/notifications">
+        <Link href="/api-lab/rest/notifications">
           Open alert API lab <span>→</span>
         </Link>
       </section>
@@ -124,7 +124,7 @@ export default function ApiPage() {
         <h2>Go from HTTP basics to production operations.</h2>
         <div>
           {apiLessons.map((item) => (
-            <Link href={`/learn/apis/${item.slug}`} key={item.slug}>
+            <Link href={`/api-lab/rest/${item.slug}`} key={item.slug}>
               <small>API / {item.index}</small>
               <b>{item.title}</b>
               <p>{item.subtitle}</p>
@@ -145,7 +145,7 @@ export default function ApiPage() {
             </button>
           ))}
         </div>
-        <Link className="method-deep-link" href={`/learn/apis/methods/${method.toLowerCase()}`}>
+        <Link className="method-deep-link" href={`/api-lab/rest/methods/${method.toLowerCase()}`}>
           Open the complete {method} network lesson <span>→</span>
         </Link>
         <div className="request-studio">

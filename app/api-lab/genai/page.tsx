@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FlowTopology } from "../../components/FlowTopology";
-import { LearnNav } from "../LearnNav";
+import { ApiNav } from "../ApiNav";
 
 type Transport =
   | "rest"
@@ -265,7 +265,7 @@ export default function GenAiPage() {
 
   return (
     <main className="course-page ai-page">
-      <LearnNav />
+      <ApiNav />
       <header className="course-hero shell ai-hero ai-hero-modern">
         <span className="course-index">GENAI / BACKEND SYSTEMS</span>
         <h1>

@@ -181,6 +181,9 @@
 .hm-block.academy {
   box-shadow: 8px 8px 0 var(--h-purple);
 }
+.hm-block.apilab {
+  box-shadow: 8px 8px 0 #ffb454;
+}
 .hm-block-head h2 {
   margin: 14px 0 10px;
   font-size: clamp(32px, 5vw, 54px);

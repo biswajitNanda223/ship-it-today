@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LearnNav } from "./LearnNav";
-import { apiLessons, diagramLessons, hldLessons, lldLessons } from "./academy-data";
+import { diagramLessons, hldLessons, lldLessons } from "./academy-data";
+import { patterns } from "./data";
 import { ddiaLessons } from "./ddia-data";
 import { oodLessons } from "./ood/ood-data";
 
@@ -39,19 +40,20 @@ const academyTracks = [
   },
   {
     code: "05",
-    title: "REST API engineering",
-    href: "/learn/apis",
-    copy: "Every method, security, performance, webhooks, and testing.",
-    lessons: apiLessons,
-    color: "cyan",
-  },
-  {
-    code: "06",
     title: "Data-intensive systems",
     href: "/learn/ddia",
     copy: "Twelve visual chapters on storage, replication, transactions, streams, and consensus.",
     lessons: ddiaLessons,
     color: "purple",
+  },
+  {
+    code: "06",
+    title: "Design patterns",
+    href: "/learn/patterns",
+    copy: "Twenty-five patterns you can run, inspect and compare.",
+    // patterns are single interactive cards, not multi-step lessons
+    lessons: patterns.map((pattern) => ({ title: pattern.name, steps: [pattern.intent] })),
+    color: "cyan",
   },
 ];
 
@@ -109,6 +111,13 @@ export default function AcademyPage() {
             </article>
           </Link>
         ))}
+      </section>
+      <section className="academy-elsewhere shell" aria-label="Looking for the API tracks?">
+        <span>LOOKING FOR APIS?</span>
+        <p>
+          REST engineering, the public API world, GenAI backends and RustGIS now live in their own section, with a reference and a live request runner.
+        </p>
+        <Link href="/api-lab">Open the API Lab →</Link>
       </section>
       <section className="academy-principles shell">
         <span>HOW TO USE THE ACADEMY</span>

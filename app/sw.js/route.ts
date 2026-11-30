@@ -11,7 +11,7 @@ const V = "${VERSION}";
 const STATIC = "lab-static-v1";          // content-hashed files: safe to keep across deploys
 const PAGES = "lab-pages-" + V;          // HTML + RSC payloads: tied to this build
 const SHELL = ["/system-design", "/protocols", "/system-design/request-journey", "/protocols/tcp", "/manifest-system-design.webmanifest", "/manifest-protocols.webmanifest", "/favicon.svg"];
-const SCOPES = ["/system-design", "/protocols"];
+const SCOPES = ["/system-design", "/protocols", "/learn", "/api-lab"];
 const MAX_PAGES = 120;
 
 self.addEventListener("install", (event) => {
@@ -59,7 +59,7 @@ async function staleWhileRevalidate(event) {
   })();
   if (hit) { event.waitUntil(refresh); return hit; }
   const fresh = await refresh;
-  return fresh || (await c.match(location.pathname.startsWith("/protocols") ? "/protocols" : "/system-design")) || Response.error();
+  return fresh || (await c.match(SCOPES.find((p) => new URL(event.request.url).pathname.startsWith(p)) || "/system-design")) || Response.error();
 }
 
 // Next's RSC payloads: prefer the network (they must match the HTML build), fall back to cache

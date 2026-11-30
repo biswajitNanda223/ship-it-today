@@ -32,7 +32,9 @@ export async function courseRoutes(app: FastifyInstance) {
   app.get<{ Params: { id: string } }>("/courses/:id", async (request, reply) => {
     const course = courses.find((item) => item.id === request.params.id);
     if (!course)
-      return reply.code(404).send({ error: "COURSE_NOT_FOUND", message: "Course does not exist" });
+      return reply
+        .code(404)
+        .send({ error: { code: "COURSE_NOT_FOUND", message: "Course does not exist", requestId: request.id } });
     return { data: course };
   });
 }

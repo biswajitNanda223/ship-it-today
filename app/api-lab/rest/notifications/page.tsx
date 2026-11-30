@@ -19,9 +19,17 @@ import {
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
-import { LearnNav } from "../../LearnNav";
+import { ApiNav } from "../../ApiNav";
 
 type Severity = "critical" | "warning" | "info";
+type StreamEvent = { text: string; at: string };
+
+/** Events are stamped once, when they happen, so earlier rows keep their original time. */
+const stamp = (...texts: string[]): StreamEvent[] => {
+  const at = new Date().toLocaleTimeString([], { hour12: false });
+  return texts.map((text) => ({ text, at }));
+};
+
 type AlertState = "draft" | "accepted" | "routed" | "delivered" | "acknowledged";
 
 const stages: { id: AlertState; label: string; detail: string }[] = [
@@ -104,8 +112,9 @@ export default function NotificationApiPage() {
   const [title, setTitle] = useState("Database disk usage above 90%");
   const [alertState, setAlertState] = useState<AlertState>("draft");
   const [alertId, setAlertId] = useState("—");
-  const [events, setEvents] = useState<string[]>([
-    "SSE stream ready. Send an alert to inspect its lifecycle.",
+  const [events, setEvents] = useState<StreamEvent[]>([
+    // no timestamp yet: the server and the browser would disagree on "now", so it is stamped when an event really happens
+    { text: "SSE stream ready. Send an alert to inspect its lifecycle.", at: "" },
   ]);
   const timers = useRef<number[]>([]);
 
@@ -126,31 +135,31 @@ export default function NotificationApiPage() {
     const id = `alt_${crypto.randomUUID().slice(0, 8)}`;
     setAlertId(id);
     setAlertState("accepted");
-    setEvents([`202 accepted · ${id}`, "Idempotency key stored"]);
+    setEvents(stamp(`202 accepted · ${id}`, "Idempotency key stored"));
 
     schedule(650, () => {
       setAlertState("routed");
-      setEvents((value) => [`Policy matched · ${config.route}`, "Dedupe window checked", ...value]);
+      setEvents((value) => [...stamp(`Policy matched · ${config.route}`, "Dedupe window checked"), ...value]);
     });
     schedule(1350, () => {
       setAlertState("delivered");
-      setEvents((value) => ["alert.delivered · attempt 1 · 183ms", ...value]);
+      setEvents((value) => [...stamp("alert.delivered · attempt 1 · 183ms"), ...value]);
     });
   }
 
   function acknowledgeAlert() {
     if (alertState !== "delivered") return;
     setAlertState("acknowledged");
-    setEvents((value) => ["alert.acknowledged · operator: you", ...value]);
+    setEvents((value) => [...stamp("alert.acknowledged · operator: you"), ...value]);
   }
 
   return (
     <main className="course-page alert-lesson">
-      <LearnNav />
+      <ApiNav />
 
       <header className="alert-hero shell">
         <div>
-          <Link className="alert-back" href="/learn/apis">
+          <Link className="alert-back" href="/api-lab/rest">
             ← API academy
           </Link>
           <span className="alert-kicker">
@@ -325,9 +334,9 @@ export default function NotificationApiPage() {
             </div>
             <div>
               {events.map((event, index) => (
-                <p key={`${event}-${index}`}>
-                  <time>{new Date().toLocaleTimeString([], { hour12: false })}</time>
-                  <span>{event}</span>
+                <p key={`${event.text}-${index}`}>
+                  <time>{event.at || "--:--:--"}</time>
+                  <span>{event.text}</span>
                 </p>
               ))}
             </div>

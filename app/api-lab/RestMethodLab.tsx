@@ -3,8 +3,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useMemo, useState } from "react";
-import { JointArchitecture } from "./JointArchitecture";
-import { LearnNav } from "./LearnNav";
+import { JointArchitecture } from "../learn/JointArchitecture";
+import { ApiNav } from "./ApiNav";
 import type { RestMethod } from "./rest-method-data";
 import { restMethods } from "./rest-method-data";
 
@@ -45,10 +45,10 @@ export function RestMethodLab({ item }: { item: RestMethod }) {
       className="course-page rest-method-page"
       style={{ "--method-color": item.color } as CSSProperties}
     >
-      <LearnNav />
+      <ApiNav />
       <header className="rest-method-hero shell">
         <div className="academy-breadcrumb">
-          <Link href="/learn/apis">REST API LAB</Link>
+          <Link href="/api-lab/rest">REST API LAB</Link>
           <span>/</span>
           <b>{item.method}</b>
         </div>
@@ -70,7 +70,7 @@ export function RestMethodLab({ item }: { item: RestMethod }) {
         {restMethods.map((method) => (
           <Link
             className={method.slug === item.slug ? "active" : ""}
-            href={`/learn/apis/methods/${method.slug}`}
+            href={`/api-lab/rest/methods/${method.slug}`}
             key={method.slug}
           >
             {method.method}
@@ -188,7 +188,7 @@ export function RestMethodLab({ item }: { item: RestMethod }) {
       <nav className="method-pagination shell">
         {restMethods.map((method) => (
           <Link
-            href={`/learn/apis/methods/${method.slug}`}
+            href={`/api-lab/rest/methods/${method.slug}`}
             key={method.slug}
             className={method.slug === item.slug ? "active" : ""}
           >

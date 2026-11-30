@@ -44,3 +44,6 @@ yarn-error.log*
 
 # typescript incremental cache
 *.tsbuildinfo
+
+# rust build output
+/apps/rustgis/target

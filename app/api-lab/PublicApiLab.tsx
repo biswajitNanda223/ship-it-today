@@ -5,8 +5,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useState } from "react";
-import { JointArchitecture } from "./JointArchitecture";
-import { LearnNav } from "./LearnNav";
+import { JointArchitecture } from "../learn/JointArchitecture";
+import { ApiNav } from "./ApiNav";
 import type { ApiCategory, ApiEndpoint } from "./public-api-data";
 import { publicApiCategories } from "./public-api-data";
 
@@ -79,10 +79,10 @@ export function PublicApiLab({ category }: { category: ApiCategory }) {
       className="course-page public-api-page"
       style={{ "--lane": category.color } as CSSProperties}
     >
-      <LearnNav />
+      <ApiNav />
       <header className="public-api-hero shell">
         <div className="academy-breadcrumb">
-          <Link href="/learn/public-apis">PUBLIC API LAB</Link>
+          <Link href="/api-lab/public-apis">PUBLIC API LAB</Link>
           <span>/</span>
           <b>{category.index}</b>
         </div>
@@ -255,7 +255,7 @@ export function PublicApiLab({ category }: { category: ApiCategory }) {
         {publicApiCategories.map((lane) => (
           <Link
             className={lane.slug === category.slug ? "active" : ""}
-            href={`/learn/public-apis/${lane.slug}`}
+            href={`/api-lab/public-apis/${lane.slug}`}
             key={lane.slug}
           >
             <span>{lane.icon}</span>

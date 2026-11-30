@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     // the first release lived at /lab as one merged app; keep old links working
     return [
+      // the API tracks moved out of the Academy into their own section
+      { source: "/learn/apis", destination: "/api-lab/rest", permanent: true },
+      { source: "/learn/apis/:path*", destination: "/api-lab/rest/:path*", permanent: true },
+      { source: "/learn/public-apis", destination: "/api-lab/public-apis", permanent: true },
+      { source: "/learn/public-apis/:path*", destination: "/api-lab/public-apis/:path*", permanent: true },
+      { source: "/learn/genai", destination: "/api-lab/genai", permanent: true },
+      { source: "/learn/rustgis", destination: "/api-lab/rustgis", permanent: true },
       { source: "/lab", destination: "/system-design", permanent: true },
       { source: "/lab/design/:slug", destination: "/system-design/:slug", permanent: true },
       { source: "/lab/protocols/:slug", destination: "/protocols/:slug", permanent: true },
@@ -31,6 +38,10 @@ const nextConfig: NextConfig = {
       { source: "/system-design", headers: [{ key: "Cache-Control", value: pageCache }] },
       { source: "/protocols/:path*", headers: [{ key: "Cache-Control", value: pageCache }] },
       { source: "/protocols", headers: [{ key: "Cache-Control", value: pageCache }] },
+      { source: "/learn/:path*", headers: [{ key: "Cache-Control", value: pageCache }] },
+      { source: "/learn", headers: [{ key: "Cache-Control", value: pageCache }] },
+      { source: "/api-lab/:path*", headers: [{ key: "Cache-Control", value: pageCache }] },
+      { source: "/api-lab", headers: [{ key: "Cache-Control", value: pageCache }] },
     ];
   },
 };

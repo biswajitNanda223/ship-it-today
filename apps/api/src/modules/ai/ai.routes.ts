@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 
 type InferenceBody = {
   prompt: string;
@@ -20,6 +20,20 @@ type DocumentStreamBody = { documentId: string; pages: number[] };
 type ProximitySearchBody = { query: string; limit?: number; maxDistance?: number };
 
 const jobs = new Map<string, Job>();
+
+/** Start a server-sent-events response.
+ *  `reply.hijack()` hands the socket to us, so headers added earlier (notably CORS) would be lost
+ *  and browsers could not read the stream cross-origin. Carry them over explicitly. */
+function startEventStream(reply: FastifyReply) {
+  reply.hijack();
+  reply.raw.writeHead(200, {
+    ...reply.getHeaders(),
+    "content-type": "text/event-stream; charset=utf-8",
+    "cache-control": "no-cache, no-transform",
+    connection: "keep-alive",
+    "x-accel-buffering": "no",
+  });
+}
 
 const inferenceBodySchema = {
   type: "object",
@@ -65,13 +79,7 @@ export async function aiRoutes(app: FastifyInstance) {
     "/ai/stream",
     { schema: { body: inferenceBodySchema } },
     async (request, reply) => {
-      reply.hijack();
-      reply.raw.writeHead(200, {
-        "content-type": "text/event-stream; charset=utf-8",
-        "cache-control": "no-cache, no-transform",
-        connection: "keep-alive",
-        "x-accel-buffering": "no",
-      });
+      startEventStream(reply);
 
       const stream = [
         ["response.created", { requestId: request.id, model: "gemini-style" }],
@@ -93,7 +101,8 @@ export async function aiRoutes(app: FastifyInstance) {
         reply.raw.write(event(item[0], item[1]));
         index += 1;
       }, 220);
-      request.raw.on("close", () => clearInterval(timer));
+      // the *response* closes when the client goes away; the request's 'close' fires as soon as its body is read (Node 16+)
+    reply.raw.on("close", () => clearInterval(timer));
     },
   );
 
@@ -173,13 +182,7 @@ export async function aiRoutes(app: FastifyInstance) {
         error: { code: "JOB_NOT_FOUND", message: "Generation job not found" },
       });
     }
-    reply.hijack();
-    reply.raw.writeHead(200, {
-      "content-type": "text/event-stream; charset=utf-8",
-      "cache-control": "no-cache, no-transform",
-      connection: "keep-alive",
-      "x-accel-buffering": "no",
-    });
+    startEventStream(reply);
     reply.raw.write(event("job.connected", { jobId: job.id }));
     let lastProgress = -1;
     const timer = setInterval(() => {
@@ -193,7 +196,8 @@ export async function aiRoutes(app: FastifyInstance) {
         reply.raw.end();
       }
     }, 120);
-    request.raw.on("close", () => clearInterval(timer));
+    // the *response* closes when the client goes away; the request's 'close' fires as soon as its body is read (Node 16+)
+    reply.raw.on("close", () => clearInterval(timer));
   });
 
   app.post<{ Body: DocumentStreamBody }>(
@@ -217,13 +221,7 @@ export async function aiRoutes(app: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      reply.hijack();
-      reply.raw.writeHead(200, {
-        "content-type": "text/event-stream; charset=utf-8",
-        "cache-control": "no-cache, no-transform",
-        connection: "keep-alive",
-        "x-accel-buffering": "no",
-      });
+      startEventStream(reply);
       const { documentId, pages } = request.body;
       const messages: Array<[string, Record<string, unknown>]> = [
         ["document.started", { documentId, pageCount: pages.length }],
@@ -246,7 +244,8 @@ export async function aiRoutes(app: FastifyInstance) {
         }
         reply.raw.write(event(message[0], message[1]));
       }, 90);
-      request.raw.on("close", () => clearInterval(timer));
+      // the *response* closes when the client goes away; the request's 'close' fires as soon as its body is read (Node 16+)
+    reply.raw.on("close", () => clearInterval(timer));
     },
   );
 
@@ -288,7 +287,11 @@ export async function aiRoutes(app: FastifyInstance) {
 
   app.delete<{ Params: { jobId: string } }>("/ai/jobs/:jobId", async (request, reply) => {
     const job = jobs.get(request.params.jobId);
-    if (!job) return reply.code(204).send();
+    if (!job) {
+      return reply.code(404).send({
+        error: { code: "JOB_NOT_FOUND", message: "Generation job not found" },
+      });
+    }
     job.status = "cancelled";
     job.progress = 0;
     return reply.code(202).send({ data: job });

@@ -117,8 +117,11 @@ MIT
 | `/` | A calm front door with three separate sections and a full site map |
 | `/system-design` | 40-lesson interactive course, plus `/practice`, `/design-lab`, `/cheatsheets` and `/docs` (12 written guides) |
 | `/protocols` | 40-protocol explorer, plus `/docs` (10 byte-by-byte networking guides) |
-| `/learn/*` | The original interview academy tracks |
+| `/learn/*` | **Academy**: design-interview and data tracks (HLD, LLD, OOD, diagrams, patterns, data-intensive systems) |
+| `/api-lab/*` | **API Lab**: REST, public APIs, GenAI and RustGIS playgrounds, the trading lab, an endpoint reference and a live request runner |
 | `/world` | The original world map home page |
+
+The four sections are deliberately separate. Each has its own navigation, and the academy and the API Lab link to each other but never share a nav. The API tracks used to live under `/learn`; the old URLs (`/learn/apis`, `/learn/public-apis`, `/learn/genai`, `/learn/rustgis`) redirect permanently to `/api-lab/*`.
 
 ## System Design and Protocol Explorer
 
@@ -144,3 +147,24 @@ Two separate products, each with its own shell, navigation and branding, built o
 | In app | Progress, theme, speed, language, quiz answers | `localStorage` through `useSyncExternalStore` (`app/_lab/store.ts`) |
 
 The service worker (`app/sw.js/route.ts`) is generated at build time with a per-deploy cache version, so a release never serves chunks from an older build. It only registers in production.
+
+## API Lab and the services behind it
+
+| Port | Service | Run it |
+| --- | --- | --- |
+| 3000 | This website and its route handlers | `npm run dev` |
+| 4000 | Fastify learning API (`apps/api`) | `npm run api:dev` |
+| 4100 | RustGIS (`apps/rustgis`) | `cd apps/rustgis && cargo run` |
+| 4200 | FastAPI lab service (`apps/fastapi`) | `cd apps/fastapi && uvicorn main:app --reload --port 4200` |
+
+All four can run together. Browsers may call the services from the origin set in `CORS_ORIGIN` (default `http://localhost:3000`).
+
+**One error contract.** Every service fails the same way, so a client needs a single error handler:
+
+```json
+{ "error": { "code": "COURSE_NOT_FOUND", "message": "Course does not exist", "requestId": "req-1" } }
+```
+
+**Reference and runner.** `/api-lab/reference` documents all 31 endpoints and `/api-lab/try` sends real requests, including live server-sent events and WebSocket frames. The reference is generated from `app/api-lab/catalog.ts`, and `tests/api-catalog.test.ts` fails if it ever disagrees with the routes the code actually declares.
+
+**Tests.** `npm run lab:test` (lessons, packets, docs, API catalog), `npm run api:test` (Fastify, including real-socket streaming), `npm run pyapi:test` (FastAPI) and `cargo check` in `apps/rustgis`.

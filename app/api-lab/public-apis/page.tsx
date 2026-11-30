@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type React from "react";
-import { LearnNav } from "../LearnNav";
+import { ApiNav } from "../ApiNav";
 import { publicApiCategories, publicApiEndpointCount } from "../public-api-data";
 
 export default function PublicApiHub() {
   return (
     <main className="course-page public-api-hub">
-      <LearnNav />
+      <ApiNav />
       <header className="public-hub-hero shell">
         <span className="course-index">PUBLIC API ACADEMY</span>
         <h1>
@@ -35,7 +35,7 @@ export default function PublicApiHub() {
       <section className="public-lane-grid shell">
         {publicApiCategories.map((category) => (
           <Link
-            href={`/learn/public-apis/${category.slug}`}
+            href={`/api-lab/public-apis/${category.slug}`}
             key={category.slug}
             style={{ "--lane": category.color } as React.CSSProperties}
           >

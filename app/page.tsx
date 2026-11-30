@@ -9,7 +9,7 @@ import "./_home/home.css";
 
 export const metadata: Metadata = {
   title: "Ship It Today — Learn how systems and networks really work",
-  description: "Interactive system design, a byte-level protocol explorer and written guides. Free, in your browser, and it works offline.",
+  description: "Interactive system design, a byte-level protocol explorer, an interview academy and an API lab. Free, in your browser, and it works offline.",
 };
 
 // Runs before first paint so a saved dark theme never flashes light.
@@ -20,12 +20,18 @@ const academy: [string, string, string][] = [
   ["Low-level design", "/learn/lld", "UML, SOLID and patterns in code"],
   ["OOD interview lab", "/learn/ood", "Eleven object-design cases with Python and FastAPI"],
   ["Diagram studio", "/learn/diagrams", "Class, sequence, DFD, ERD and state diagrams"],
-  ["REST API engineering", "/learn/apis", "Every method, security, performance, webhooks"],
-  ["Public API world", "/learn/public-apis", "A live API playground across seven categories"],
+  ["Design patterns", "/learn/patterns", "Twenty-five patterns you can run and inspect"],
   ["Data-intensive systems", "/learn/ddia", "Storage, replication, transactions, streams"],
-  ["GenAI backend studio", "/learn/genai", "Gateways, RAG, streaming and cost controls"],
-  ["Design patterns", "/learn/patterns", "Patterns you can run and inspect"],
-  ["RustGIS spatial lab", "/learn/rustgis", "A live Rust geospatial service"],
+];
+
+const apiLab: [string, string, string][] = [
+  ["REST API engineering", "/api-lab/rest", "Every method, security, performance, webhooks"],
+  ["Public API world", "/api-lab/public-apis", "A live API playground across seven categories"],
+  ["GenAI backend studio", "/api-lab/genai", "Gateways, RAG, streaming and cost controls"],
+  ["RustGIS spatial lab", "/api-lab/rustgis", "A live Rust geospatial service"],
+  ["Trading API lab", "/api-lab/trading", "Candles, orders and rate limits"],
+  ["Endpoint reference", "/api-lab/reference", "Every endpoint of every service, checked against the code"],
+  ["Try a request", "/api-lab/try", "Send real requests, including SSE and WebSocket"],
 ];
 
 export default function Home() {
@@ -47,6 +53,7 @@ export default function Home() {
           <a href="#system-design">System design</a>
           <a href="#networking">Networking</a>
           <a href="#academy">Academy</a>
+          <a href="#api-lab">API Lab</a>
           <a href="#sitemap">Site map</a>
         </nav>
       </header>
@@ -184,7 +191,7 @@ export default function Home() {
             <h2 id="h-ac">
               Go <em>deeper.</em>
             </h2>
-            <p>The original learning tracks: case studies, object design, APIs, data systems and labs you can run.</p>
+            <p>The original design-interview tracks: architecture case studies, object design, diagrams, patterns and data systems.</p>
           </div>
           <div className="hm-grid">
             {academy.map(([title, href, desc]) => (
@@ -197,6 +204,28 @@ export default function Home() {
           <p className="hm-more">
             <Link href="/learn">All academy tracks →</Link>
             <Link href="/world">The original world map →</Link>
+          </p>
+        </section>
+
+        {/* ───────── API Lab ───────── */}
+        <section className="hm-block apilab" id="api-lab" aria-labelledby="h-api">
+          <div className="hm-block-head">
+            <span className="hm-kicker">04 · API Lab</span>
+            <h2 id="h-api">
+              Build it. <em>Call it.</em>
+            </h2>
+            <p>Everything API-related, kept apart from the academy: playgrounds, the four services behind them, a reference and a live request runner.</p>
+          </div>
+          <div className="hm-grid">
+            {apiLab.map(([title, href, desc]) => (
+              <Link key={href} href={href} className="hm-tile">
+                <b>{title}</b>
+                <p>{desc}</p>
+              </Link>
+            ))}
+          </div>
+          <p className="hm-more">
+            <Link href="/api-lab">Open the API Lab →</Link>
           </p>
         </section>
       </div>
@@ -220,19 +249,25 @@ export default function Home() {
           </nav>
           <nav aria-label="Academy pages">
             <h3>Academy</h3>
-            {academy.slice(0, 5).map(([t, h]) => (
+            <Link href="/learn">All tracks</Link>
+            {academy.map(([t, h]) => (
               <Link key={h} href={h}>
                 {t}
               </Link>
             ))}
           </nav>
-          <nav aria-label="More academy pages">
-            <h3>More</h3>
-            {academy.slice(5).map(([t, h]) => (
+          <nav aria-label="API Lab pages">
+            <h3>API Lab</h3>
+            <Link href="/api-lab">Overview</Link>
+            {apiLab.map(([t, h]) => (
               <Link key={h} href={h}>
                 {t}
               </Link>
             ))}
+            <Link href="/api-lab/rest/notifications">Alert notifications</Link>
+          </nav>
+          <nav aria-label="More pages">
+            <h3>More</h3>
             <Link href="/world">World map</Link>
           </nav>
         </div>

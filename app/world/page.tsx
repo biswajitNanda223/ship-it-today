@@ -331,8 +331,6 @@ export default function Home() {
           <a href="#api-academy">APIs</a>
           <a href="#patterns">Patterns</a>
           <a href="#lab">Scale Lab</a>
-          <Link href="/system-design">System Design</Link>
-          <Link href="/protocols">Protocols</Link>
         </div>
         <div className="nav-actions">
           <span className="xp-pill">⚡ {xp.toLocaleString()} XP</span>
@@ -1022,7 +1020,7 @@ export default function Home() {
             <p>Class, sequence, DFD, ERD, and state models.</p>
             <span>Open track →</span>
           </Link>
-          <Link href="/learn/apis">
+          <Link href="/api-lab/rest">
             <small>REST / 05</small>
             <b>Complete API Laboratory</b>
             <p>Every method, security, testing, and graphs.</p>
@@ -1034,7 +1032,7 @@ export default function Home() {
             <p>Storage, replication, transactions, streams.</p>
             <span>Open guide →</span>
           </Link>
-          <Link href="/learn/genai">
+          <Link href="/api-lab/genai">
             <small>GENAI / 07</small>
             <b>GenAI Backend Design</b>
             <p>RAG, agents, streaming, safety, and evals.</p>

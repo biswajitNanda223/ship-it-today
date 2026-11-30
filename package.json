@@ -19,7 +19,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
-    "lab:test": "tsx --test tests/lab-packets.test.ts"
+    "lab:test": "tsx --test tests/lab-packets.test.ts tests/api-catalog.test.ts",
+    "pyapi:test": "cd apps/fastapi && python -m pytest -q"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

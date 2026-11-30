@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 from typing import Any, AsyncIterator, Literal
 from uuid import uuid4
 
@@ -12,10 +13,48 @@ from fastapi import (
     WebSocket,
     status,
 )
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import StreamingResponse
 
 app = FastAPI(title="Ship It Today Public API Lab", version="1.0.0")
+
+# Browsers may call this service from the origins listed in CORS_ORIGIN (comma-separated).
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in os.environ.get("CORS_ORIGIN", "http://localhost:3000").split(",")],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# One error contract for every service: { "error": { "code", "message" } }
+ERROR_CODES = {
+    400: "BAD_REQUEST",
+    404: "NOT_FOUND",
+    413: "PAYLOAD_TOO_LARGE",
+    415: "UNSUPPORTED_MEDIA_TYPE",
+    422: "UNPROCESSABLE_ENTITY",
+}
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(_request: Any, exc: StarletteHTTPException) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": {"code": ERROR_CODES.get(exc.status_code, "ERROR"), "message": str(exc.detail)}},
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(_request: Any, exc: RequestValidationError) -> JSONResponse:
+    details = [{"field": ".".join(str(part) for part in e["loc"]), "message": e["msg"]} for e in exc.errors()]
+    return JSONResponse(
+        status_code=422,
+        content={"error": {"code": "VALIDATION_FAILED", "message": "Request validation failed", "details": details}},
+    )
 
 
 class ExecuteRequest(BaseModel):

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { apiLessons } from "../../academy-data";
-import { LessonExperience } from "../../LessonExperience";
+import { apiLessons } from "../../../learn/academy-data";
+import { LessonExperience } from "../../../learn/LessonExperience";
 
 export function generateStaticParams() {
   return apiLessons.map(({ slug }) => ({ slug }));
