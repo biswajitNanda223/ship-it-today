@@ -4,8 +4,8 @@ An animated, interactive engineering world for learning high-level design, low-l
 
 ## What is included
 
-- **System Design** (`/system-design`): a 22-lesson interactive course with Practice, Design Lab and Cheatsheets
-- **Protocol Explorer** (`/protocols`): 20 protocols with network and sequence views, a packet table and a byte-level decoder, plus OSI filter, diagram-only and fullscreen modes
+- **System Design** (`/system-design`): a 40-lesson interactive course with Practice, Design Lab and Cheatsheets
+- **Protocol Explorer** (`/protocols`): 40 protocols with network and sequence views, a packet table and a byte-level decoder, plus OSI filter, diagram-only and fullscreen modes
 - Interactive capacity lab with live traffic, replica, cache, utilization, and p95-latency predictions
 - REST, GraphQL, and WebSocket API dojo with animated request flow
 - GenAI backend studio covering AI gateways, RAG, streaming, tool execution, semantic caching, fallbacks, safety, evaluation, and cost controls
@@ -115,7 +115,7 @@ MIT
 Two separate products, each with its own shell, navigation and branding, built on one shared engine in `app/_lab`:
 
 - **`/system-design`**: 22 step-through lessons in 9 modules (foundations, scaling, data and storage, communication, reliability, architecture, security, shipping, whole systems; the last three are still to come). Includes **Practice** (a saved quiz), **Design Lab** (a live capacity simulator that redraws the architecture as you toggle building blocks) and **Cheatsheets**.
-- **`/protocols`**: ARP, ICMP, IP, IPv6, UDP, TCP, QUIC, DHCP, DNS, NTP, BGP, HTTP, HTTPS, WebSocket, SMTP, IMAP, FTP, TLS, SSH and Wi-Fi. Filter by group or OSI layer, view as a network or sequence diagram, and open any packet to read its bytes field by field. Packet bytes, lengths and checksums are computed in `app/_lab/bytes.ts` and verified by `npm run lab:test`.
+- **`/protocols`**: Core (Ethernet, ARP, IP, IPv6, ICMP, IGMP, UDP, TCP, QUIC, DHCP, DNS, NTP, BGP, PPPoE), application (HTTP, WebSocket, WebRTC, SIP, RTSP, RTMP, DoH, SMTP, POP3, IMAP, FTP, SMB, proxies, captive portals, Modbus, SOCKS5) and security (TLS, HTTPS, SSH, Wi-Fi, WPA3, RADIUS and 802.1X, DNSSEC, WireGuard, IPsec). Filter by group or OSI layer, view as a network or sequence diagram, and open any packet to read its bytes field by field. Packet bytes, lengths and checksums are computed in `app/_lab/bytes.ts` and verified by `npm run lab:test`.
 - **Modes and shortcuts:** diagram-only (`d`), protocol list toggle (`l`), fullscreen (`f`), shortcuts (`?`), search (`/` or `⌘K`), step with `←` `→`, play with `space`.
 - **Languages:** the interface is available in 11 languages including right-to-left Arabic and Hebrew. Lesson prose is English for now.
 - The earlier `/lab` URLs redirect permanently to the new routes.

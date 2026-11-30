@@ -30,7 +30,7 @@ export function checksum(h: string): string {
 export const len = (h: string) => h.length / 2;
 
 export function ethernet(dst: string, src: string, type: number): Layer {
-  const names: Record<number, string> = { 0x0800: "IPv4", 0x0806: "ARP" };
+  const names: Record<number, string> = { 0x0800: "IPv4", 0x0806: "ARP", 0x88b5: "local experimental" };
   return {
     name: "Ethernet II",
     fields: [

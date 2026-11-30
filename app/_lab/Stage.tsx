@@ -233,7 +233,7 @@ function StageImpl({ nodes, edges, active = [], dim = [], flows, badges = [], ru
     }
   }, [runKey, paused]);
 
-  const cycle = Math.max(2.6, routed.length * 0.85) / speed;
+  const cycle = Math.max(2.6, routed.filter((r) => r.pts.length >= 2).length * 0.85) / speed;
 
   return (
     <svg ref={svgRef} className="lab-svg" viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} role="img" aria-label="Animated architecture diagram" preserveAspectRatio="xMidYMid meet">
@@ -257,7 +257,22 @@ function StageImpl({ nodes, edges, active = [], dim = [], flows, badges = [], ru
       {/* flows */}
       <g key={`flows-${runKey}`}>
         {routed.map(({ f, d, mid, pts }, i) => {
-          const n = routed.length;
+          // a host working on its own (no path to draw): show what it is doing next to the node
+          if (pts.length < 2) {
+            const at = byId.get(f.from);
+            if (!at || !f.label) return null;
+            return (
+              <g key={`${f.from}-self-${i}`} transform={`translate(${at.x} ${at.y + HALF_H + 56})`} className={`tone-${f.tone}`}>
+                <g className="lab-flow-label">
+                  <rect x={-(f.label.length * 3.6 + 9)} y="-10" width={f.label.length * 7.2 + 18} height="20" rx="10" />
+                  <text textAnchor="middle" y="4">
+                    {f.label}
+                  </text>
+                </g>
+              </g>
+            );
+          }
+          const n = routed.filter((r) => r.pts.length >= 2).length;
           const slot = n === 1 ? 0 : (i / n) * 0.78;
           const len = Math.min(0.36, 0.8 / n + 0.14);
           const s = Math.min(slot, 0.9 - len);

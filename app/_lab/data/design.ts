@@ -761,8 +761,9 @@ const cdn: DesignLesson = {
 };
 
 import { designLessons2 } from "./design2";
+import { designLessons3 } from "./design3";
 
-export const designLessons: DesignLesson[] = [journey, loadBalancing, caching, cdn, sharding, replication, queues, rateLimiting, ...designLessons2];
+export const designLessons: DesignLesson[] = [journey, loadBalancing, caching, cdn, sharding, replication, queues, rateLimiting, ...designLessons2, ...designLessons3];
 
 export const designModules = ["Foundations", "Scaling", "Data & Storage", "Communication", "Reliability", "Architecture", "Security", "Shipping", "Whole Systems"];
 export const getDesign = (slug: string) => designLessons.find((l) => l.slug === slug);

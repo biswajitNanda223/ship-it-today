@@ -1,14 +1,6 @@
-import { ascii, checksum, dnsName, ethernet, frame, hex, ip, len, mac, payloadLayer, tcp, udp } from "../bytes";
+import { ascii, checksum, dnsName, ethernet, frame, hex, ip, len, mac, payloadLayer, udp } from "../bytes";
 import type { Layer, Packet, ProtocolLesson, SceneNode } from "../types";
-
-/* ---------- the little network every lesson happens on ---------- */
-
-const C_IP = "192.168.1.10";
-const C_MAC = "aa:bb:cc:00:00:10";
-const R_IP = "192.168.1.1";
-const R_MAC = "02:00:5e:00:00:01";
-const S_IP = "93.184.216.34";
-const D_IP = "8.8.8.8";
+import { C_IP, C_MAC, D_IP, R_IP, R_MAC, S_IP, nextId, tcpFactory, tcpPacket, text } from "./tcp";
 
 const base: Record<string, SceneNode> = {
   client: { id: "client", kind: "client", label: "Your laptop", sub: C_IP, x: 130, y: 400 },
@@ -18,66 +10,6 @@ const base: Record<string, SceneNode> = {
   dns: { id: "dns", kind: "dns", label: "DNS resolver", sub: D_IP, x: 640, y: 120 },
 };
 const pick = (...ids: string[]): SceneNode[] => ids.map((i) => base[i]);
-
-/* ---------- packet factories ---------- */
-
-let ident = 0x3a10;
-const nextId = () => (ident += 0x0101);
-
-function tcpFactory(serverPort: number, serverIp = S_IP, clientPort = 52344) {
-  return (
-    dir: "c2s" | "s2c",
-    seq: number,
-    ack: number,
-    flags: { syn?: boolean; ack?: boolean; psh?: boolean; fin?: boolean },
-    payload?: { hex: string; layer: Layer },
-    mss = false,
-  ) => {
-    const c2s = dir === "c2s";
-    const srcIp = c2s ? C_IP : serverIp;
-    const dstIp = c2s ? serverIp : C_IP;
-    const t = tcp(srcIp, dstIp, c2s ? clientPort : serverPort, c2s ? serverPort : clientPort, {
-      seq,
-      ack,
-      flags,
-      payloadHex: payload?.hex,
-      mss,
-    });
-    const f = frame(R_MAC, C_MAC, srcIp, dstIp, 6, t.hex, payload ? [t.layer, payload.layer] : [t.layer], { id: nextId() });
-    // frames from the server arrive via the router: swap the Ethernet addresses
-    if (!c2s) f.layers[0] = ethernet(C_MAC, R_MAC, 0x0800);
-    const names = [flags.syn && "SYN", flags.fin && "FIN", flags.psh && "PSH", flags.ack && "ACK"].filter(Boolean).join(", ");
-    return {
-      layers: f.layers,
-      size: f.size,
-      info: `${c2s ? clientPort : serverPort} → ${c2s ? serverPort : clientPort} [${names}] Seq=${seq}${flags.ack ? ` Ack=${ack}` : ""}${payload ? ` Len=${len(payload.hex)}` : ""}`,
-    };
-  };
-}
-
-function tcpPacket(
-  t: number,
-  dir: "c2s" | "s2c",
-  proto: string,
-  built: ReturnType<ReturnType<typeof tcpFactory>>,
-  tone: Packet["tone"],
-  explain: string,
-  info?: string,
-): Packet {
-  return {
-    t,
-    src: dir === "c2s" ? "client" : "server",
-    dst: dir === "c2s" ? "server" : "client",
-    proto,
-    info: info ?? built.info,
-    size: built.size,
-    tone,
-    layers: built.layers,
-    explain,
-  };
-}
-
-const text = (s: string, name: string, note?: string) => ({ hex: ascii(s), layer: payloadLayer(name, s, note) });
 
 /* ---------- ARP ---------- */
 
@@ -922,8 +854,9 @@ const smtp: ProtocolLesson = (() => {
 
 const OSI: Record<string, number[]> = { arp: [2], icmp: [3], udp: [4], tcp: [4], dhcp: [7], dns: [7], http: [7], websocket: [7], smtp: [7], tls: [6] };
 import { protocolLessons2 } from "./protocols2";
+import { protocolLessons3 } from "./protocols3";
 
-const base10: ProtocolLesson[] = [arp, icmp, udpLesson, tcpLesson, dhcp, dnsLesson, httpLesson, wsLesson, smtp, tlsLesson, ...protocolLessons2];
+const base10: ProtocolLesson[] = [arp, icmp, udpLesson, tcpLesson, dhcp, dnsLesson, httpLesson, wsLesson, smtp, tlsLesson, ...protocolLessons2, ...protocolLessons3];
 export const protocolLessons: ProtocolLesson[] = base10.map((l) => ({ ...l, osi: l.osi ?? OSI[l.slug] ?? [7] }));
 
 export const protocolGroups: { id: ProtocolLesson["group"]; label: string }[] = [

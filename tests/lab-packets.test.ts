@@ -57,3 +57,15 @@ test("lesson graphs only reference nodes that exist", () => {
     for (const st of l.stages) for (const p of st.packets) assert.ok(ids.has(p.src) && ids.has(p.dst), `${l.slug}: packet ${p.src}->${p.dst}`);
   }
 });
+
+test("catalogue is complete and every stage can be drawn", () => {
+  assert.equal(designLessons.length, 40, "40 system design lessons");
+  assert.equal(protocolLessons.length, 40, "40 protocols");
+  assert.equal(new Set(designLessons.map((l) => l.slug)).size, 40);
+  assert.equal(new Set(protocolLessons.map((l) => l.slug)).size, 40);
+  for (const l of protocolLessons) {
+    assert.ok(l.osi && l.osi.length > 0, `${l.slug} has OSI layers`);
+    assert.ok(l.stages.length >= 3, `${l.slug} has several stages`);
+    for (const st of l.stages) assert.ok(st.packets.length > 0, `${l.slug}/${st.title} has packets`);
+  }
+});

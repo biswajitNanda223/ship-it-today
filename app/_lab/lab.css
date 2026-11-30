@@ -2359,3 +2359,11 @@
     display: none;
   }
 }
+
+/* the speed control lives inside the timeline, whose generic button rule would otherwise squash it */
+.lab-timeline .lab-seg button {
+  width: auto;
+  display: block;
+  padding: 6px 10px;
+  flex-direction: row;
+}
