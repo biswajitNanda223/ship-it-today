@@ -18,7 +18,8 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern .next-*",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "lab:test": "tsx --test tests/lab-packets.test.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

@@ -4,6 +4,7 @@ An animated, interactive engineering world for learning high-level design, low-l
 
 ## What is included
 
+- **Systems Lab** (`/lab`): eight step-through system design lessons and ten byte-level protocol lessons in one persistent shell, with a command palette, dark theme, progress tracking and full offline support
 - Interactive capacity lab with live traffic, replica, cache, utilization, and p95-latency predictions
 - REST, GraphQL, and WebSocket API dojo with animated request flow
 - GenAI backend studio covering AI gateways, RAG, streaming, tool execution, semantic caching, fallbacks, safety, evaluation, and cost controls
@@ -107,3 +108,27 @@ The demo API intentionally uses in-memory course data. For production, add Postg
 ## License
 
 MIT
+
+## Systems Lab
+
+`/lab` merges two learning tools into one app shell:
+
+- **Design studio** (`/lab/design/*`): load balancing, caching, CDNs, sharding, replication, queues and rate limiting as animated diagrams with live latency, load and error metrics.
+- **Protocol explorer** (`/lab/protocols/*`): ARP, ICMP, UDP, TCP, DHCP, DNS, HTTP, WebSocket, SMTP and TLS as a network view or sequence diagram, a packet table, and a byte-by-byte decoder. Packet bytes, lengths and checksums are computed in `app/lab/bytes.ts`, and `npm run lab:test` verifies them.
+
+Keyboard: `←`/`→` step, `space` play or pause, `r` replay, `/` or `⌘K` search.
+
+### Browser caching
+
+| Layer | What | How |
+| --- | --- | --- |
+| HTTP | Lesson pages | `s-maxage` + `stale-while-revalidate` (see `next.config.ts`) |
+| HTTP | `/sw.js`, manifest, icons | `must-revalidate`, one day, and immutable respectively |
+| Service worker | `/_next/static/*` | cache-first (content-hashed, safe forever) |
+| Service worker | Lesson documents | stale-while-revalidate, warmed for all lessons after first load |
+| Service worker | RSC payloads | network-first with a 4 s timeout, cache fallback |
+| In app | Route code and data | every lesson route is prefetched when the browser is idle |
+| In app | Progress, theme, speed, sidebar state | `localStorage` through `useSyncExternalStore` (`app/lab/store.ts`) |
+
+The service worker (`app/sw.js/route.ts`) is generated at build time with a per-deploy cache version, so a release never serves chunks from an older build. It only registers in production.
+
