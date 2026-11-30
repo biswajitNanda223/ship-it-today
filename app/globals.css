@@ -11233,3 +11233,62 @@ body {
   font-size: 14px;
   color: var(--purple);
 }
+
+/* Back + Home buttons next to the brand in the original navs */
+.learn-nav-start,
+.nav-start {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* 404 and error pages */
+.lost {
+  position: relative;
+  z-index: 60;
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  width: min(760px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 40px 0;
+  background: var(--paper);
+}
+.lost h1 {
+  font-size: clamp(48px, 9vw, 110px);
+  line-height: 0.94;
+  letter-spacing: -0.07em;
+}
+.lost h1 em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  color: var(--purple);
+}
+.lost-code {
+  font: 700 12px var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--purple);
+}
+.lost p {
+  max-width: 520px;
+  font: 17px/1.6 Georgia, serif;
+  color: var(--muted);
+}
+.lost-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* the original mobile rule hides every direct <div> of the nav; the brand + Back/Home block must stay */
+@media (max-width: 620px) {
+  .learn-nav > .learn-nav-start {
+    display: flex;
+    gap: 10px;
+  }
+  .learn-nav > .learn-nav-start .brand > span:last-child {
+    display: none;
+  }
+}

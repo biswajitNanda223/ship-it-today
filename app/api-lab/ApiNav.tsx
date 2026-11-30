@@ -16,7 +16,6 @@ const links = [
 
 const side = [
   { label: "Academy →", href: "/learn" },
-  { label: "← Home", href: "/" },
 ] as const;
 
 export function ApiNav() {

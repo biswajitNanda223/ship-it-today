@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { designCatalog, designDocsCatalog, protocolCatalog, protocolDocsCatalog } from "./_lab/catalog";
 import { designLessons, designModules } from "./_lab/data/design";
-import { protocolLessons } from "./_lab/data/protocols";
 import { questions } from "./_lab/data/practice";
+import { protocolLessons } from "./_lab/data/protocols";
 import { networkingDocs } from "./_lab/docs/networkingDocs";
 import { systemDesignDocs } from "./_lab/docs/systemDesignDocs";
+import { endpoints } from "./api-lab/catalog";
+import { ArtApi, ArtCards, ArtPackets, ArtScale, HeroScene } from "./_home/Art";
+import { CountUp } from "./_home/CountUp";
+import { HomeHeader, type SearchItem } from "./_home/HomeHeader";
+import { Marquee } from "./_home/Marquee";
 import "./_home/home.css";
 
 export const metadata: Metadata = {
@@ -34,100 +40,175 @@ const apiLab: [string, string, string][] = [
   ["Try a request", "/api-lab/try", "Send real requests, including SSE and WebSocket"],
 ];
 
+const topics = ["Load balancing", "Caching", "Sharding", "Consensus", "Message queues", "Rate limiting", "CDNs", "Replication", "Consistent hashing", "Observability", "Event sourcing", "CAP theorem", "Idempotency", "Backpressure", "Circuit breakers", "Rolling deploys"];
+
 export default function Home() {
   const core = protocolLessons.filter((p) => p.group === "core").length;
   const app = protocolLessons.filter((p) => p.group === "application").length;
   const sec = protocolLessons.filter((p) => p.group === "security").length;
 
+  // everything searchable from the header
+  const items: SearchItem[] = [
+    ...designCatalog.map((c) => ({ title: c.title, href: c.href, group: "System design", meta: c.group })),
+    ...[
+      ["Practice", "/system-design/practice"],
+      ["Design Lab", "/system-design/design-lab"],
+      ["Cheatsheets", "/system-design/cheatsheets"],
+    ].map(([title, href]) => ({ title, href, group: "System design", meta: "tool" })),
+    ...designDocsCatalog.map((c) => ({ title: c.title, href: c.href, group: "Guide", meta: "System design" })),
+    ...protocolCatalog.map((c) => ({ title: c.title.split(" — ")[0] + " — " + (c.title.split(" — ")[1] ?? ""), href: c.href, group: "Protocol", meta: c.group })),
+    ...protocolDocsCatalog.map((c) => ({ title: c.title, href: c.href, group: "Guide", meta: "Networking" })),
+    ...academy.map(([title, href, meta]) => ({ title, href, group: "Academy", meta })),
+    ...apiLab.map(([title, href, meta]) => ({ title, href, group: "API Lab", meta })),
+  ];
+
+  const lessons = designLessons.length + protocolLessons.length;
+  const guides = systemDesignDocs.length + networkingDocs.length;
+
   return (
-    <div className="hm" role="presentation">
+    <div className="hm">
       <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      <header className="hm-top">
-        <Link href="/" className="hm-brand" aria-label="Ship It Today home">
-          <span className="hm-mark">S</span>
-          <span>
-            ship<i>.</i>it<i>.</i>today
-          </span>
-        </Link>
-        <nav aria-label="Main">
-          <a href="#system-design">System design</a>
-          <a href="#networking">Networking</a>
-          <a href="#academy">Academy</a>
-          <a href="#api-lab">API Lab</a>
-          <a href="#sitemap">Site map</a>
-        </nav>
-      </header>
+      <HomeHeader items={items} />
 
       <div role="main" id="top">
+        {/* ───────── Hero ───────── */}
         <section className="hm-hero">
-          <span className="hm-kicker">Free · interactive · works offline</span>
-          <h1>
-            See how systems <em>really</em> work.
-          </h1>
-          <p>
-            Step through architectures as animated diagrams. Read every packet byte by byte. Two focused products, one place to start.
-          </p>
-          <div className="hm-cta">
-            <Link className="hm-btn primary" href="/system-design">
-              System design →
-            </Link>
-            <Link className="hm-btn" href="/protocols">
-              Networking →
-            </Link>
+          <span className="hm-blob b1" aria-hidden="true" />
+          <span className="hm-blob b2" aria-hidden="true" />
+          <span className="hm-blob b3" aria-hidden="true" />
+          <div className="hm-hero-in">
+            <div className="hm-hero-copy">
+              <span className="hm-pill">
+                <i /> Free · interactive · works offline
+              </span>
+              <h1>
+                See how
+                <br />
+                <span className="hm-sr">systems, networks, packets or APIs work.</span>
+                <span className="hm-rotor" aria-hidden="true">
+                  <span>
+                    <b>
+                      <em>systems</em> work.
+                    </b>
+                    <b>
+                      <em>networks</em> work.
+                    </b>
+                    <b>
+                      <em>packets</em> work.
+                    </b>
+                    <b>
+                      <em>APIs</em> work.
+                    </b>
+                    <b>
+                      <em>systems</em> work.
+                    </b>
+                  </span>
+                </span>
+              </h1>
+              <p>Step through architectures as animated diagrams, read every packet byte by byte, and call real APIs. One place, four focused sections.</p>
+              <div className="hm-cta">
+                <Link className="hm-btn primary" href="/system-design">
+                  Start with system design <span aria-hidden="true">→</span>
+                </Link>
+                <Link className="hm-btn" href="/protocols">
+                  Explore networking
+                </Link>
+              </div>
+              <ul className="hm-stats" aria-label="The site in numbers">
+                <li>
+                  <b>
+                    <CountUp to={lessons} />
+                  </b>
+                  interactive lessons
+                </li>
+                <li>
+                  <b>
+                    <CountUp to={guides} />
+                  </b>
+                  written guides
+                </li>
+                <li>
+                  <b>
+                    <CountUp to={endpoints.length} />
+                  </b>
+                  live API endpoints
+                </li>
+              </ul>
+              <p className="hm-hint">
+                Press <kbd>/</kbd> to search everything
+              </p>
+            </div>
+
+            <div className="hm-hero-card" aria-hidden="false">
+              <div className="hm-card-bar">
+                <i />
+                <i />
+                <i />
+                <span>live · load balancing</span>
+              </div>
+              <HeroScene />
+              <span className="hm-chip c1">200 OK · 18 ms</span>
+              <span className="hm-chip c2">cache HIT</span>
+              <span className="hm-chip c3">p95 stays flat</span>
+            </div>
           </div>
         </section>
 
+        <Marquee top={topics} bottom={protocolLessons.slice(0, 24).map((p) => p.name)} />
+
         {/* ───────── System design ───────── */}
-        <section className="hm-block" id="system-design" aria-labelledby="h-sd">
-          <div className="hm-block-head">
-            <span className="hm-kicker">01 · System design</span>
-            <h2 id="h-sd">
-              Design it. <em>Scale it.</em>
-            </h2>
-            <p>
-              A step-through course on how real architectures grow and fail, plus tools to practise and written guides to go deeper.
-            </p>
-          </div>
-          <div className="hm-stats" aria-label="System design in numbers">
-            <span>
-              <b>{designLessons.length}</b> lessons
-            </span>
-            <span>
-              <b>{designModules.length}</b> modules
-            </span>
-            <span>
-              <b>{systemDesignDocs.length}</b> guides
-            </span>
-            <span>
-              <b>{questions.length}</b> practice questions
-            </span>
+        <section className="hm-block hm-reveal" id="system-design" aria-labelledby="h-sd">
+          <div className="hm-block-grid">
+            <div>
+              <div className="hm-block-head">
+                <span className="hm-kicker">01 · System design</span>
+                <h2 id="h-sd">
+                  Design it. <em>Scale it.</em>
+                </h2>
+                <p>A step-through course on how real architectures grow and fail, plus tools to practise and written guides to go deeper.</p>
+              </div>
+              <ul className="hm-facts" aria-label="System design in numbers">
+                <li>
+                  <b>
+                    <CountUp to={designLessons.length} />
+                  </b>
+                  lessons
+                </li>
+                <li>
+                  <b>{designModules.length}</b>modules
+                </li>
+                <li>
+                  <b>
+                    <CountUp to={systemDesignDocs.length} />
+                  </b>
+                  guides
+                </li>
+                <li>
+                  <b>
+                    <CountUp to={questions.length} />
+                  </b>
+                  questions
+                </li>
+              </ul>
+            </div>
+            <ArtScale />
           </div>
           <div className="hm-links">
-            <Link href="/system-design" className="hm-link lime">
-              <b>The course</b>
-              <p>{designLessons.length} interactive lessons from one server to whole systems.</p>
-              <span>Start learning →</span>
-            </Link>
-            <Link href="/system-design/practice" className="hm-link lime">
-              <b>Practice</b>
-              <p>{questions.length} questions across every module with instant explanations.</p>
-              <span>Test yourself →</span>
-            </Link>
-            <Link href="/system-design/design-lab" className="hm-link lime">
-              <b>Design Lab</b>
-              <p>Move sliders and toggle components; watch the architecture and numbers respond.</p>
-              <span>Size a system →</span>
-            </Link>
-            <Link href="/system-design/cheatsheets" className="hm-link lime">
-              <b>Cheatsheets</b>
-              <p>Latency numbers, capacity rules, availability maths and patterns.</p>
-              <span>Open reference →</span>
-            </Link>
-            <Link href="/system-design/docs" className="hm-link lime">
-              <b>Written guides</b>
-              <p>{systemDesignDocs.length} in-depth articles, including security and defence in depth.</p>
-              <span>Read the guides →</span>
-            </Link>
+            {(
+              [
+                ["The course", "/system-design", `${designLessons.length} interactive lessons from one server to whole systems.`, "Start learning"],
+                ["Practice", "/system-design/practice", `${questions.length} questions across every module with instant explanations.`, "Test yourself"],
+                ["Design Lab", "/system-design/design-lab", "Move sliders and toggle components; watch the architecture and numbers respond.", "Size a system"],
+                ["Cheatsheets", "/system-design/cheatsheets", "Latency numbers, capacity rules, availability maths and patterns.", "Open reference"],
+                ["Written guides", "/system-design/docs", `${systemDesignDocs.length} in-depth articles, including security and defence in depth.`, "Read the guides"],
+              ] as const
+            ).map(([t, h, d, c], i) => (
+              <Link key={h} href={h} className="hm-link" style={{ ["--i" as string]: i }}>
+                <b>{t}</b>
+                <p>{d}</p>
+                <span>{c} →</span>
+              </Link>
+            ))}
           </div>
           <p className="hm-modules">
             <b>Modules:</b> {designModules.join(" · ")}
@@ -135,67 +216,75 @@ export default function Home() {
         </section>
 
         {/* ───────── Networking ───────── */}
-        <section className="hm-block net" id="networking" aria-labelledby="h-net">
-          <div className="hm-block-head">
-            <span className="hm-kicker">02 · Networking</span>
-            <h2 id="h-net">
-              Watch the internet <em>work.</em>
-            </h2>
-            <p>An explorer that animates packets across a network and decodes each one, with byte-by-byte guides to the headers that run the internet.</p>
-          </div>
-          <div className="hm-stats" aria-label="Networking in numbers">
-            <span>
-              <b>{protocolLessons.length}</b> protocols
-            </span>
-            <span>
-              <b>{core}</b> core
-            </span>
-            <span>
-              <b>{app}</b> application
-            </span>
-            <span>
-              <b>{sec}</b> security
-            </span>
-            <span>
-              <b>{networkingDocs.length}</b> byte-by-byte guides
-            </span>
+        <section className="hm-block net hm-reveal" id="networking" aria-labelledby="h-net">
+          <div className="hm-block-grid">
+            <div>
+              <div className="hm-block-head">
+                <span className="hm-kicker">02 · Networking</span>
+                <h2 id="h-net">
+                  Watch the internet <em>work.</em>
+                </h2>
+                <p>An explorer that animates packets across a network and decodes each one, with byte-by-byte guides to the headers that run the internet.</p>
+              </div>
+              <ul className="hm-facts" aria-label="Networking in numbers">
+                <li>
+                  <b>
+                    <CountUp to={protocolLessons.length} />
+                  </b>
+                  protocols
+                </li>
+                <li>
+                  <b>{core}</b>core
+                </li>
+                <li>
+                  <b>{app}</b>application
+                </li>
+                <li>
+                  <b>{sec}</b>security
+                </li>
+                <li>
+                  <b>
+                    <CountUp to={networkingDocs.length} />
+                  </b>
+                  byte-by-byte guides
+                </li>
+              </ul>
+            </div>
+            <ArtPackets />
           </div>
           <div className="hm-links">
-            <Link href="/protocols" className="hm-link cyan">
-              <b>Protocol explorer</b>
-              <p>Network and sequence views, a packet table, and a hex decoder. Filter by OSI layer.</p>
-              <span>Explore protocols →</span>
-            </Link>
-            <Link href="/protocols/docs" className="hm-link cyan">
-              <b>Byte-by-byte guides</b>
-              <p>Ethernet, IPv4, TCP, DNS, HTTP and TLS dissected field by field, with real checksums.</p>
-              <span>Read the guides →</span>
-            </Link>
-            <Link href="/protocols/tcp" className="hm-link cyan">
-              <b>Start with TCP</b>
-              <p>The three-way handshake, sequence numbers and teardown, decoded.</p>
-              <span>Open TCP →</span>
-            </Link>
-            <Link href="/protocols/tls" className="hm-link cyan">
-              <b>Start with TLS</b>
-              <p>A ClientHello field by field, then the one-round-trip handshake.</p>
-              <span>Open TLS →</span>
-            </Link>
+            {(
+              [
+                ["Protocol explorer", "/protocols", "Network and sequence views, a packet table, and a hex decoder. Filter by OSI layer.", "Explore protocols"],
+                ["Byte-by-byte guides", "/protocols/docs", "Ethernet, IPv4, TCP, DNS, HTTP and TLS dissected field by field, with real checksums.", "Read the guides"],
+                ["Start with TCP", "/protocols/tcp", "The three-way handshake, sequence numbers and teardown, decoded.", "Open TCP"],
+                ["Start with TLS", "/protocols/tls", "A ClientHello field by field, then the one-round-trip handshake.", "Open TLS"],
+              ] as const
+            ).map(([t, h, d, c], i) => (
+              <Link key={h} href={h} className="hm-link" style={{ ["--i" as string]: i }}>
+                <b>{t}</b>
+                <p>{d}</p>
+                <span>{c} →</span>
+              </Link>
+            ))}
           </div>
         </section>
 
         {/* ───────── Academy ───────── */}
-        <section className="hm-block academy" id="academy" aria-labelledby="h-ac">
-          <div className="hm-block-head">
-            <span className="hm-kicker">03 · Interview academy</span>
-            <h2 id="h-ac">
-              Go <em>deeper.</em>
-            </h2>
-            <p>The original design-interview tracks: architecture case studies, object design, diagrams, patterns and data systems.</p>
+        <section className="hm-block academy hm-reveal" id="academy" aria-labelledby="h-ac">
+          <div className="hm-block-grid">
+            <div className="hm-block-head">
+              <span className="hm-kicker">03 · Interview academy</span>
+              <h2 id="h-ac">
+                Go <em>deeper.</em>
+              </h2>
+              <p>The original design-interview tracks: architecture case studies, object design, diagrams, patterns and data systems.</p>
+            </div>
+            <ArtCards />
           </div>
           <div className="hm-grid">
-            {academy.map(([title, href, desc]) => (
-              <Link key={href} href={href} className="hm-tile">
+            {academy.map(([title, href, desc], i) => (
+              <Link key={href} href={href} className="hm-tile" style={{ ["--i" as string]: i }}>
                 <b>{title}</b>
                 <p>{desc}</p>
               </Link>
@@ -208,17 +297,20 @@ export default function Home() {
         </section>
 
         {/* ───────── API Lab ───────── */}
-        <section className="hm-block apilab" id="api-lab" aria-labelledby="h-api">
-          <div className="hm-block-head">
-            <span className="hm-kicker">04 · API Lab</span>
-            <h2 id="h-api">
-              Build it. <em>Call it.</em>
-            </h2>
-            <p>Everything API-related, kept apart from the academy: playgrounds, the four services behind them, a reference and a live request runner.</p>
+        <section className="hm-block apilab hm-reveal" id="api-lab" aria-labelledby="h-api">
+          <div className="hm-block-grid">
+            <div className="hm-block-head">
+              <span className="hm-kicker">04 · API Lab</span>
+              <h2 id="h-api">
+                Build it. <em>Call it.</em>
+              </h2>
+              <p>Everything API-related, kept apart from the academy: playgrounds, the four services behind them, a reference and a live request runner.</p>
+            </div>
+            <ArtApi />
           </div>
           <div className="hm-grid">
-            {apiLab.map(([title, href, desc]) => (
-              <Link key={href} href={href} className="hm-tile">
+            {apiLab.map(([title, href, desc], i) => (
+              <Link key={href} href={href} className="hm-tile" style={{ ["--i" as string]: i }}>
                 <b>{title}</b>
                 <p>{desc}</p>
               </Link>
@@ -272,6 +364,9 @@ export default function Home() {
           </nav>
         </div>
         <p className="hm-fine">Built to be read, stepped through and kept offline. Progress is saved in your browser only.</p>
+        <a href="#top" className="hm-top-link">
+          Back to top ↑
+        </a>
       </footer>
     </div>
   );

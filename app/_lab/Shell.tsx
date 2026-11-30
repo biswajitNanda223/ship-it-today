@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CatalogItem } from "./catalog";
+import { HomeBack } from "../_shared/HomeBack";
 import { isRtl, LANGS, useT } from "./i18n";
-import { resolveTheme, setPrefs, usePrefs } from "./store";
+import { resolveTheme, setPrefs, useIsDark, usePrefs } from "./store";
 import type { Mode } from "./types";
 
 /* ---------- command palette ---------- */
@@ -307,7 +308,7 @@ export function Shell({ product, items, sibling, extra = [], children }: ShellPr
 
   const doneCount = items.filter((c) => prefs.done[`${c.mode}/${c.slug}`]).length;
   const pct = items.length ? doneCount / items.length : 0;
-  const theme = resolveTheme(prefs.theme);
+  const theme = useIsDark() ? "dark" : "light";
   const paletteItems = protocols ? [...items, ...extra] : [...TOOLS, ...items, ...extra];
 
   const navLinks = protocols
@@ -333,6 +334,7 @@ export function Shell({ product, items, sibling, extra = [], children }: ShellPr
         {t("skipToContent")}
       </a>
       <header className="lab-top">
+        <HomeBack className="lab-hb" />
         <button type="button" className="lab-icon-btn lab-burger" aria-label={t("protocolList")} aria-expanded={navOpen} onClick={() => setOpenAt(navOpen ? null : pathname)}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round">
             <path d="M4 7h16M4 12h16M4 17h16" />
@@ -433,9 +435,6 @@ export function Shell({ product, items, sibling, extra = [], children }: ShellPr
           </button>
           <Link className="lab-home" href={sibling.href}>
             {sibling.label} →
-          </Link>
-          <Link className="lab-home" href="/">
-            ← {t("worldMap")}
           </Link>
         </div>
       </header>

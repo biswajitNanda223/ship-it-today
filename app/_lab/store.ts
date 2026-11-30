@@ -78,3 +78,17 @@ export function resolveTheme(t: Prefs["theme"]): "light" | "dark" {
   if (t !== "system") return t;
   return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
+
+/** True when the page is currently dark. Reads the attribute the theme script and the shell maintain,
+ *  and renders light on the server, so there is no hydration mismatch for dark-mode visitors. */
+export function useIsDark(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const mo = new MutationObserver(cb);
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-lab-theme"] });
+      return () => mo.disconnect();
+    },
+    () => document.documentElement.dataset.labTheme === "dark",
+    () => false,
+  );
+}

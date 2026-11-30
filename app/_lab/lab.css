@@ -2602,3 +2602,13 @@
     display: none;
   }
 }
+
+/* Back + Home sit first in the lab top bar and stay visible at every width */
+.lab-hb {
+  margin-inline-end: -4px;
+}
+@media (max-width: 920px) {
+  .lab-top {
+    gap: 8px;
+  }
+}

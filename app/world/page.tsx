@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { HomeBack } from "../_shared/HomeBack";
 import { TradingApiLab } from "../TradingApiLab";
 
 const ReactBitsHyperspeed = dynamic(
@@ -319,14 +320,16 @@ export default function Home() {
   return (
     <main>
       <nav className="nav shell" aria-label="Primary navigation">
-        <a className="brand" href="#top">
-          <span className="brand-mark">S</span>
-          <span>
-            ship<span className="dot">.</span>it<span className="dot">.</span>today
-          </span>
-        </a>
+        <div className="nav-start">
+          <HomeBack />
+          <a className="brand" href="#top">
+            <span className="brand-mark">S</span>
+            <span>
+              ship<span className="dot">.</span>it<span className="dot">.</span>today
+            </span>
+          </a>
+        </div>
         <div className="nav-links">
-          <Link href="/">Home</Link>
           <a href="#learn">Learn</a>
           <a href="#api-academy">APIs</a>
           <a href="#patterns">Patterns</a>

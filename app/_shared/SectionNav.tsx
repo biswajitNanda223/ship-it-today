@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { HomeBack } from "./HomeBack";
 import { useOfflineWarm } from "./useOfflineWarm";
 
 export interface NavLink {
@@ -16,12 +17,15 @@ export function SectionNav({ brandSuffix, links, side, ariaLabel }: { brandSuffi
 
   return (
     <nav className="learn-nav shell" aria-label={ariaLabel}>
+      <div className="learn-nav-start">
+        <HomeBack />
       <Link className="brand" href="/">
         <span className="brand-mark">S</span>
         <span>
           ship<span className="dot">.</span>it<span className="dot">.</span>today <em className="brand-section">{brandSuffix}</em>
         </span>
       </Link>
+      </div>
       <div>
         {links.map((l, i) => {
           // the first link is the section's home and only matches exactly

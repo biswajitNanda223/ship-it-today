@@ -114,12 +114,14 @@ MIT
 
 | Route | What it is |
 | --- | --- |
-| `/` | A calm front door with three separate sections and a full site map |
+| `/` | The landing page: an animated hero with a live architecture diagram, a rotating headline, a topic marquee, four clearly separated sections, ⌘K search across the whole site, a theme toggle and a full site map |
 | `/system-design` | 40-lesson interactive course, plus `/practice`, `/design-lab`, `/cheatsheets` and `/docs` (12 written guides) |
 | `/protocols` | 40-protocol explorer, plus `/docs` (10 byte-by-byte networking guides) |
 | `/learn/*` | **Academy**: design-interview and data tracks (HLD, LLD, OOD, diagrams, patterns, data-intensive systems) |
 | `/api-lab/*` | **API Lab**: REST, public APIs, GenAI and RustGIS playgrounds, the trading lab, an endpoint reference and a live request runner |
 | `/world` | The original world map home page |
+
+**Home and Back everywhere.** Every page has a Back button and a Home icon in its top bar (`app/_shared/HomeBack.tsx`). Back returns to the previous page of this site and, when you arrived directly, goes to the landing page instead. The 404 and error pages have them too.
 
 The four sections are deliberately separate. Each has its own navigation, and the academy and the API Lab link to each other but never share a nav. The API tracks used to live under `/learn`; the old URLs (`/learn/apis`, `/learn/public-apis`, `/learn/genai`, `/learn/rustgis`) redirect permanently to `/api-lab/*`.
 

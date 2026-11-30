@@ -1,0 +1,67 @@
+/* Back + Home buttons, shared by every nav bar. They pick up the colours of whichever section they sit in. */
+.hb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.hb-btn {
+  --hb-ink: var(--lb-ink, var(--ink, #17151d));
+  --hb-bg: var(--lb-panel, #fffdf8);
+  --hb-line: var(--lb-line-2, var(--line, #cfc9bd));
+  --hb-accent: var(--lb-lime, var(--lime, #c8ff3d));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 10px;
+  border: 1.5px solid var(--hb-line);
+  border-radius: 9px;
+  background: var(--hb-bg);
+  color: var(--hb-ink);
+  font: 700 12px/1 var(--font-sans), system-ui, sans-serif;
+  letter-spacing: 0;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, border-color 0.2s;
+}
+.hb-btn svg {
+  flex: none;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hb-btn:hover {
+  border-color: var(--hb-ink);
+  background: var(--hb-accent);
+  color: #17151d;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--hb-ink);
+}
+.hb-back:hover svg {
+  transform: translateX(-3px);
+}
+.hb-home:hover svg {
+  transform: translateY(-2px);
+}
+.hb-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+.hb-btn:focus-visible {
+  outline: 2px solid var(--lb-purple, var(--purple, #6c42ef));
+  outline-offset: 2px;
+}
+.hb-home {
+  padding: 0;
+  width: 34px;
+}
+@media (max-width: 640px) {
+  .hb-back span {
+    display: none;
+  }
+  .hb-back {
+    padding: 0;
+    width: 34px;
+  }
+}
