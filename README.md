@@ -115,7 +115,7 @@ MIT
 | Route | What it is |
 | --- | --- |
 | `/` | The landing page: an animated hero with a live architecture diagram, a rotating headline, a topic marquee, four clearly separated sections, ⌘K search across the whole site, a theme toggle and a full site map |
-| `/system-design` | 40-lesson interactive course, plus `/practice`, `/design-lab`, `/cheatsheets` and `/docs` (12 written guides) |
+| `/system-design` | 40-lesson interactive course, plus `/practice`, `/design-lab`, `/cheatsheets`, `/docs` (12 written guides) and `/playbooks/caching` (12 caching strategies: animated flows, eviction simulators, tested TypeScript in `app/_lab/playbooks/caching/snippets`) |
 | `/protocols` | 40-protocol explorer, plus `/docs` (10 byte-by-byte networking guides) |
 | `/learn/*` | **Academy**: design-interview and data tracks (HLD, LLD, OOD, diagrams, patterns, data-intensive systems) |
 | `/api-lab/*` | **API Lab**: REST, public APIs, GenAI and RustGIS playgrounds, the trading lab, an endpoint reference and a live request runner |

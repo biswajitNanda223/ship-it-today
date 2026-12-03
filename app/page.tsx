@@ -54,6 +54,7 @@ export default function Home() {
       ["Practice", "/system-design/practice"],
       ["Design Lab", "/system-design/design-lab"],
       ["Cheatsheets", "/system-design/cheatsheets"],
+      ["Caching playbook", "/system-design/playbooks/caching"],
     ].map(([title, href]) => ({ title, href, group: "System design", meta: "tool" })),
     ...designDocsCatalog.map((c) => ({ title: c.title, href: c.href, group: "Guide", meta: "System design" })),
     ...protocolCatalog.map((c) => ({ title: c.title.split(" — ")[0] + " — " + (c.title.split(" — ")[1] ?? ""), href: c.href, group: "Protocol", meta: c.group })),
@@ -200,6 +201,7 @@ export default function Home() {
                 ["Practice", "/system-design/practice", `${questions.length} questions across every module with instant explanations.`, "Test yourself"],
                 ["Design Lab", "/system-design/design-lab", "Move sliders and toggle components; watch the architecture and numbers respond.", "Size a system"],
                 ["Cheatsheets", "/system-design/cheatsheets", "Latency numbers, capacity rules, availability maths and patterns.", "Open reference"],
+                ["Caching playbook", "/system-design/playbooks/caching", "12 caching strategies with animated flows, live eviction simulators and tested TypeScript.", "Watch it work"],
                 ["Written guides", "/system-design/docs", `${systemDesignDocs.length} in-depth articles, including security and defence in depth.`, "Read the guides"],
               ] as const
             ).map(([t, h, d, c], i) => (
@@ -332,6 +334,7 @@ export default function Home() {
             <Link href="/system-design/practice">Practice</Link>
             <Link href="/system-design/design-lab">Design Lab</Link>
             <Link href="/system-design/cheatsheets">Cheatsheets</Link>
+            <Link href="/system-design/playbooks">Playbooks</Link>
             <Link href="/system-design/docs">Guides</Link>
           </nav>
           <nav aria-label="Networking pages">

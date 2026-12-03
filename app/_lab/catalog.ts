@@ -2,6 +2,7 @@ import { designLessons, designModules } from "./data/design";
 import { protocolLessons } from "./data/protocols";
 import { networkingDocs } from "./docs/networkingDocs";
 import { systemDesignDocs } from "./docs/systemDesignDocs";
+import { strategies } from "./playbooks/caching/strategies";
 import type { Mode } from "./types";
 
 /** Light-weight, serialisable index of every lesson: what the sidebar, search and home pages need. */
@@ -63,3 +64,10 @@ const docItem = (mode: Mode, base: string, d: { slug: string; title: string; sum
 
 export const designDocsCatalog: CatalogItem[] = systemDesignDocs.map((d) => docItem("design", designBase, d));
 export const protocolDocsCatalog: CatalogItem[] = networkingDocs.map((d) => docItem("protocols", protocolBase, d));
+
+const playbookBase = `${designBase}/playbooks/caching`;
+/** The caching playbook and each of its twelve strategies, so search can jump straight to one. */
+export const designPlaybookCatalog: CatalogItem[] = [
+  { mode: "design", slug: "playbooks/caching", href: playbookBase, title: "Caching strategies playbook", blurb: "Twelve strategies with animated flows and tested TypeScript", group: "Playbook", meta: "12 strategies", keywords: "cache caching playbook typescript" },
+  ...strategies.map<CatalogItem>((s) => ({ mode: "design", slug: `playbooks/caching#${s.id}`, href: `${playbookBase}#${s.id}`, title: `${s.n}. ${s.name}`, blurb: s.summary, group: "Playbook", meta: s.family, keywords: `${s.bestFor} cache caching`.toLowerCase() })),
+];

@@ -210,6 +210,7 @@ const TOOLS: CatalogItem[] = [
   { mode: "design", slug: "practice", href: "/system-design/practice", title: "Practice", blurb: "Quiz yourself on every module", group: "Tools", meta: "quiz", keywords: "quiz questions test" },
   { mode: "design", slug: "design-lab", href: "/system-design/design-lab", title: "Design Lab", blurb: "Size a system with live numbers", group: "Tools", meta: "simulator", keywords: "capacity estimate napkin simulator" },
   { mode: "design", slug: "cheatsheets", href: "/system-design/cheatsheets", title: "Cheatsheets", blurb: "Numbers and rules of thumb", group: "Tools", meta: "reference", keywords: "latency numbers reference" },
+  { mode: "design", slug: "playbooks", href: "/system-design/playbooks", title: "Playbooks", blurb: "Code-first visual guides", group: "Tools", meta: "playbooks", keywords: "caching playbook typescript visual" },
 ];
 
 export function Shell({ product, items, sibling, extra = [], children }: ShellProps) {
@@ -243,7 +244,7 @@ export function Shell({ product, items, sibling, extra = [], children }: ShellPr
   // offline support + warm every route once the browser is idle
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
-    const urls = [base, `${base}/docs`, ...items.map((c) => c.href), ...extra.map((c) => c.href), ...(protocols ? [] : TOOLS.map((c) => c.href))];
+    const urls = [...new Set([base, `${base}/docs`, ...items.map((c) => c.href), ...extra.map((c) => c.href.split("#")[0]), ...(protocols ? [] : TOOLS.map((c) => c.href))])];
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker
         .register("/sw.js", { scope: "/" })
@@ -314,10 +315,11 @@ export function Shell({ product, items, sibling, extra = [], children }: ShellPr
   const navLinks = protocols
     ? []
     : ([
-        [t("learn"), base, (p: string) => p === base || (p.startsWith(base + "/") && !/\/(practice|design-lab|cheatsheets|docs)/.test(p))],
+        [t("learn"), base, (p: string) => p === base || (p.startsWith(base + "/") && !/\/(practice|design-lab|cheatsheets|docs|playbooks)/.test(p))],
         [t("practice"), `${base}/practice`, (p: string) => p.startsWith(`${base}/practice`)],
         [t("designLab"), `${base}/design-lab`, (p: string) => p.startsWith(`${base}/design-lab`)],
         [t("cheatsheets"), `${base}/cheatsheets`, (p: string) => p.startsWith(`${base}/cheatsheets`)],
+        [t("playbooks"), `${base}/playbooks`, (p: string) => p.startsWith(`${base}/playbooks`)],
         [t("docs"), `${base}/docs`, (p: string) => p.startsWith(`${base}/docs`)],
       ] as const);
 
