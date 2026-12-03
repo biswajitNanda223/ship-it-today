@@ -219,6 +219,11 @@ export function Shell({ product, items, sibling, extra = [], children }: ShellPr
   const prefs = usePrefs();
   const t = useT();
   const rootRef = useRef<HTMLDivElement>(null);
+  const modesRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const on = modesRef.current?.querySelector<HTMLElement>("a.on");
+    if (on && modesRef.current) modesRef.current.scrollTo({ left: on.offsetLeft - 16, behavior: "smooth" });
+  }, [pathname]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [openAt, setOpenAt] = useState<string | null>(null);
@@ -350,7 +355,7 @@ export function Shell({ product, items, sibling, extra = [], children }: ShellPr
         </Link>
 
         {!protocols && (
-          <nav className="lab-modes" aria-label="Sections">
+          <nav className="lab-modes" aria-label="Sections" ref={modesRef}>
             {navLinks.map(([label, href, active]) => (
               <Link key={href} href={href} className={active(pathname) ? "on" : ""} aria-current={active(pathname) ? "page" : undefined}>
                 {label}

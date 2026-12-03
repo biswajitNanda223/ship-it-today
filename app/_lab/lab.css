@@ -2761,3 +2761,86 @@
 @media (prefers-reduced-motion: reduce) {
   .pb-ladder i, .pb-item, .pb-slot.fresh { animation: none; }
 }
+
+/* ============================================================
+   Phone top bar: two rows. Controls on top, a swipeable strip of
+   section pills underneath, so nothing is clipped or wrapped.
+   ============================================================ */
+@media (max-width: 920px) {
+  .lab-top {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding: 8px 12px 0;
+  }
+  .lab-top > .lab-hb,
+  .lab-top > .lab-burger,
+  .lab-top > .lab-brand,
+  .lab-top > .lab-search,
+  .lab-top > .lab-top-right {
+    min-height: 40px;
+  }
+  .lab-top > .lab-search {
+    flex: 0 0 auto;
+    max-width: none;
+    margin-left: auto;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 10px;
+  }
+  .lab-top > .lab-search span,
+  .lab-top > .lab-search kbd {
+    display: none;
+  }
+  .lab-top .lab-modes {
+    order: 10;
+    flex: 1 0 100%;
+    margin: 6px -12px 0;
+    padding: 6px 12px 8px;
+    gap: 6px;
+    border-radius: 0;
+    background: transparent;
+    border-top: 1px solid var(--lb-line);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%);
+  }
+  .lab-top .lab-modes::-webkit-scrollbar {
+    display: none;
+  }
+  .lab-top .lab-modes a {
+    flex: none;
+    white-space: nowrap;
+    scroll-snap-align: center;
+    padding: 8px 14px;
+    font-size: 13px;
+    background: var(--lb-soft);
+  }
+  .lab-top .lab-modes a.on {
+    background: var(--lb-ink);
+  }
+  .lab-top > .lab-docs-link {
+    display: none;
+  }
+  .lab-brand-text {
+    display: none;
+  }
+  .lab-nav {
+    top: 0;
+  }
+}
+@media (max-width: 640px) {
+  .lab-stage-body .lab-svg {
+    min-width: 460px;
+  }
+  .lab-content {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
