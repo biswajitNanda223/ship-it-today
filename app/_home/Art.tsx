@@ -104,6 +104,31 @@ export function ArtCards() {
   );
 }
 
+export function ArtCluster() {
+  const nodes: [number, number][] = [
+    [14, 56],
+    [78, 20],
+    [78, 92],
+    [142, 56],
+  ];
+  const paths = ["M46 70L78 34", "M46 70L78 106", "M110 34L142 70", "M110 106L142 70"];
+  return (
+    <svg className="hm-art" viewBox="0 0 200 140" aria-hidden="true">
+      {paths.map((d) => (
+        <path key={d} className="hm-art-line" d={d} />
+      ))}
+      {nodes.map(([x, y], i) => (
+        <rect key={i} className="hm-bar" x={x} y={y} width="44" height="28" rx="6" style={{ animationDelay: `${i * 0.22}s` }} />
+      ))}
+      {paths.map((d, i) => (
+        <circle key={`p${d}`} r="4.5" className="hm-packet">
+          <animateMotion dur="2s" begin={`${(i * 0.4).toFixed(2)}s`} repeatCount="indefinite" path={d} keyPoints="0;1" keyTimes="0;1" calcMode="linear" />
+        </circle>
+      ))}
+    </svg>
+  );
+}
+
 export function ArtApi() {
   return (
     <svg className="hm-art" viewBox="0 0 200 140" aria-hidden="true">

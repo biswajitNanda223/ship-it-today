@@ -17,6 +17,7 @@ const sections = [
   ["networking", "Networking"],
   ["academy", "Academy"],
   ["api-lab", "API Lab"],
+  ["scaling-lab", "Scaling lab"],
 ] as const;
 
 function Search({ items, onClose }: { items: SearchItem[]; onClose: () => void }) {

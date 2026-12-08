@@ -650,6 +650,9 @@
 .hm-block.apilab {
   --h-acc: var(--h-amber);
 }
+.hm-block.scalelab {
+  --h-acc: var(--h-lime);
+}
 .hm-block-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 200px;

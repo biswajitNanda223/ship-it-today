@@ -7,7 +7,7 @@ import { protocolLessons } from "./_lab/data/protocols";
 import { networkingDocs } from "./_lab/docs/networkingDocs";
 import { systemDesignDocs } from "./_lab/docs/systemDesignDocs";
 import { endpoints } from "./api-lab/catalog";
-import { ArtApi, ArtCards, ArtPackets, ArtScale, HeroScene } from "./_home/Art";
+import { ArtApi, ArtCards, ArtCluster, ArtPackets, ArtScale, HeroScene } from "./_home/Art";
 import { CountUp } from "./_home/CountUp";
 import { HomeHeader, type SearchItem } from "./_home/HomeHeader";
 import { Marquee } from "./_home/Marquee";
@@ -15,7 +15,7 @@ import "./_home/home.css";
 
 export const metadata: Metadata = {
   title: "Ship It Today — Learn how systems and networks really work",
-  description: "Interactive system design, a byte-level protocol explorer, an interview academy and an API lab. Free, in your browser, and it works offline.",
+  description: "Interactive system design, a byte-level protocol explorer, an interview academy, an API lab and a backend scaling lab. Free, in your browser, and it works offline.",
 };
 
 // Runs before first paint so a saved dark theme never flashes light.
@@ -38,7 +38,11 @@ const apiLab: [string, string, string][] = [
   ["Trading API lab", "/api-lab/trading", "Candles, orders and rate limits"],
   ["Endpoint reference", "/api-lab/reference", "Every endpoint of every service, checked against the code"],
   ["Try a request", "/api-lab/try", "Send real requests, including SSE and WebSocket"],
-  ["Backend scaling lab", "/scaling-lab", "CPU cores, event loops, and an AKS map from 0 to 1M users"],
+];
+
+const scalingLab: [string, string, string][] = [
+  ["CPU cores and async", "/scaling-lab#cores-async", "Cores, threads and event loops, with a live Fastify vs FastAPI simulator"],
+  ["AKS from 0 to 1M users", "/scaling-lab#aks-scaling", "A live React Flow map of backend, frontend, Celery and broker with the vertical breakpoint"],
 ];
 
 const topics = ["Load balancing", "Caching", "Sharding", "Consensus", "Message queues", "Rate limiting", "CDNs", "Replication", "Consistent hashing", "Observability", "Event sourcing", "CAP theorem", "Idempotency", "Backpressure", "Circuit breakers", "Rolling deploys"];
@@ -62,6 +66,7 @@ export default function Home() {
     ...protocolDocsCatalog.map((c) => ({ title: c.title, href: c.href, group: "Guide", meta: "Networking" })),
     ...academy.map(([title, href, meta]) => ({ title, href, group: "Academy", meta })),
     ...apiLab.map(([title, href, meta]) => ({ title, href, group: "API Lab", meta })),
+    ...scalingLab.map(([title, href, meta]) => ({ title, href, group: "Scaling Lab", meta })),
   ];
 
   const lessons = designLessons.length + protocolLessons.length;
@@ -107,7 +112,7 @@ export default function Home() {
                   </span>
                 </span>
               </h1>
-              <p>Step through architectures as animated diagrams, read every packet byte by byte, and call real APIs. One place, four focused sections.</p>
+              <p>Step through architectures as animated diagrams, read every packet byte by byte, and call real APIs. One place, five focused sections.</p>
               <div className="hm-cta">
                 <Link className="hm-btn primary" href="/system-design">
                   Start with system design <span aria-hidden="true">→</span>
@@ -115,6 +120,9 @@ export default function Home() {
                 <Link className="hm-btn" href="/protocols">
                   Explore networking
                 </Link>
+                <a className="hm-btn" href="/scaling-lab">
+                  Scaling lab
+                </a>
               </div>
               <ul className="hm-stats" aria-label="The site in numbers">
                 <li>
@@ -323,6 +331,31 @@ export default function Home() {
             <Link href="/api-lab">Open the API Lab →</Link>
           </p>
         </section>
+
+        {/* ───────── Scaling Lab ───────── */}
+        <section className="hm-block scalelab hm-reveal" id="scaling-lab" aria-labelledby="h-scale">
+          <div className="hm-block-grid">
+            <div className="hm-block-head">
+              <span className="hm-kicker">05 · Scaling Lab</span>
+              <h2 id="h-scale">
+                Scale it. <em>Watch the CPU.</em>
+              </h2>
+              <p>How a core, a thread and an event loop really serve requests, where Fastify and FastAPI hit their ceilings, and a live Azure Kubernetes map from zero to a million users with the vertical breakpoint marked.</p>
+            </div>
+            <ArtCluster />
+          </div>
+          <div className="hm-grid">
+            {scalingLab.map(([title, href, desc], i) => (
+              <a key={href} href={href} className="hm-tile" style={{ ["--i" as string]: i }}>
+                <b>{title}</b>
+                <p>{desc}</p>
+              </a>
+            ))}
+          </div>
+          <p className="hm-more">
+            <a href="/scaling-lab">Open the Scaling Lab →</a>
+          </p>
+        </section>
       </div>
 
       {/* ───────── Everything, listed ───────── */}
@@ -361,6 +394,14 @@ export default function Home() {
               </Link>
             ))}
             <Link href="/api-lab/rest/notifications">Alert notifications</Link>
+          </nav>
+          <nav aria-label="Scaling Lab pages">
+            <h3>Scaling Lab</h3>
+            {scalingLab.map(([t, h]) => (
+              <a key={h} href={h}>
+                {t}
+              </a>
+            ))}
           </nav>
           <nav aria-label="More pages">
             <h3>More</h3>
