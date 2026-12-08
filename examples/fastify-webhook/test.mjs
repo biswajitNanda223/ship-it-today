@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { build, sign, processed } from "./server.mjs";
+const app = build(); const body = JSON.stringify({ id: "evt_1", type: "payment.succeeded", amount: 500 });
+const now = () => String(Math.floor(Date.now() / 1000));
+const post = (ts, sig, b = body) => app.inject({ method: "POST", url: "/webhooks/payments", headers: { "content-type": "application/json", "x-timestamp": ts, "x-signature": sig }, payload: b });
+let ts = now();
+assert.equal((await post(ts, sign(ts, body))).statusCode, 202, "valid accepted");
+assert.equal((await post(ts, sign(ts, body))).statusCode, 200, "duplicate acked");
+await new Promise((r) => setTimeout(r, 20)); assert.deepEqual(processed, ["evt_1"], "processed once");
+assert.equal((await post(ts, "0".repeat(64))).statusCode, 401, "bad sig");
+const old = String(Math.floor(Date.now() / 1000) - 3600);
+assert.equal((await post(old, sign(old, body))).statusCode, 400, "stale");
+assert.equal((await post(ts, "x")).statusCode, 401, "short sig");
+console.log("all webhook tests passed"); await app.close();
