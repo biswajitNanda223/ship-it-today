@@ -366,55 +366,6 @@
   color: var(--h-muted);
 }
 
-/* ───────── topic marquee ───────── */
-.hm-marquee {
-  display: grid;
-  gap: 10px;
-  padding: 18px 0;
-  border-block: 1.5px solid var(--h-ink);
-  background: var(--h-ink);
-  color: var(--h-bg);
-  -webkit-mask-image: none;
-  overflow: hidden;
-}
-.hm-marquee-row {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.hm-marquee-track {
-  display: flex;
-  gap: 12px;
-  width: max-content;
-  animation: hm-marq 60s linear infinite;
-}
-.hm-marquee-row.rev .hm-marquee-track {
-  animation-direction: reverse;
-  animation-duration: 75s;
-}
-.hm-marquee:hover .hm-marquee-track {
-  animation-play-state: paused;
-}
-.hm-marquee-track span {
-  padding: 7px 16px;
-  border: 1.5px solid color-mix(in srgb, var(--h-bg) 35%, transparent);
-  border-radius: 999px;
-  font:
-    600 13px var(--font-mono),
-    monospace;
-  white-space: nowrap;
-}
-.hm-marquee-track span:nth-child(3n + 1) {
-  background: var(--h-lime);
-  border-color: var(--h-lime);
-  color: #17151d;
-}
-@keyframes hm-marq {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 /* ───────── sections ───────── */
 .hm-block {
   --h-acc: var(--h-lime);
@@ -969,4 +920,44 @@ body:has(.hm) .scroll-progress {
    and it runs on the compositor. */
 .hm *:not(.hm-progress) {
   animation: none !important;
+}
+
+.hm .hm-topics {
+  border-bottom: 1px solid var(--h-line);
+}
+.hm .hm-topics-in {
+  width: min(1180px, calc(100% - 32px));
+  margin-inline: auto;
+  padding: 28px 0;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.hm .hm-topics-in p {
+  font:
+    600 12px/28px var(--font-mono),
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--h-muted);
+}
+.hm .hm-topics-in ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hm .hm-topics-in li {
+  padding: 5px 12px;
+  border: 1px solid var(--h-line);
+  border-radius: 999px;
+  background: var(--h-panel);
+  font-size: 13.5px;
+  color: var(--h-ink);
+}
+@media (max-width: 760px) {
+  .hm .hm-topics-in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
 }

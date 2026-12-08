@@ -62,6 +62,31 @@ const scalingLab: [string, string, string][] = [
   ],
 ];
 
+const topics = [
+  "Load balancing",
+  "Caching",
+  "Sharding",
+  "Consensus",
+  "Message queues",
+  "Rate limiting",
+  "CDNs",
+  "Replication",
+  "Consistent hashing",
+  "Observability",
+  "Event sourcing",
+  "CAP theorem",
+  "Idempotency",
+  "Backpressure",
+  "Circuit breakers",
+  "Rolling deploys",
+  "TCP and TLS",
+  "HTTP/2 and HTTP/3",
+  "DNS",
+  "WebSockets",
+  "REST and webhooks",
+  "Kubernetes autoscaling",
+];
+
 export default function Home() {
   const core = protocolLessons.filter((p) => p.group === "core").length;
   const app = protocolLessons.filter((p) => p.group === "application").length;
@@ -180,6 +205,17 @@ export default function Home() {
                 Press <kbd>/</kbd> to search everything
               </p>
             </nav>
+          </div>
+        </section>
+
+        <section className="hm-topics" aria-label="Topics covered">
+          <div className="hm-topics-in">
+            <p>Topics covered</p>
+            <ul>
+              {topics.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
           </div>
         </section>
 
