@@ -41,8 +41,8 @@ const apiLab: [string, string, string][] = [
 ];
 
 const scalingLab: [string, string, string][] = [
-  ["CPU cores and async", "/scaling-lab#cores-async", "Cores, threads and event loops, with a live Fastify vs FastAPI simulator"],
-  ["AKS from 0 to 1M users", "/scaling-lab#aks-scaling", "A live React Flow map of backend, frontend, Celery and broker with the vertical breakpoint"],
+  ["CPU cores and async", "/scaling-lab", "Cores, threads and event loops, with a live Fastify vs FastAPI simulator"],
+  ["AKS from 0 to 1M users", "/scaling-lab/aks", "A live React Flow map of backend, frontend, Celery and broker with the vertical breakpoint"],
 ];
 
 const topics = ["Load balancing", "Caching", "Sharding", "Consensus", "Message queues", "Rate limiting", "CDNs", "Replication", "Consistent hashing", "Observability", "Event sourcing", "CAP theorem", "Idempotency", "Backpressure", "Circuit breakers", "Rolling deploys"];
@@ -120,9 +120,9 @@ export default function Home() {
                 <Link className="hm-btn" href="/protocols">
                   Explore networking
                 </Link>
-                <a className="hm-btn" href="/scaling-lab">
+                <Link className="hm-btn" href="/scaling-lab">
                   Scaling lab
-                </a>
+                </Link>
               </div>
               <ul className="hm-stats" aria-label="The site in numbers">
                 <li>
@@ -346,14 +346,14 @@ export default function Home() {
           </div>
           <div className="hm-grid">
             {scalingLab.map(([title, href, desc], i) => (
-              <a key={href} href={href} className="hm-tile" style={{ ["--i" as string]: i }}>
+              <Link key={href} href={href} className="hm-tile" style={{ ["--i" as string]: i }}>
                 <b>{title}</b>
                 <p>{desc}</p>
-              </a>
+              </Link>
             ))}
           </div>
           <p className="hm-more">
-            <a href="/scaling-lab">Open the Scaling Lab →</a>
+            <Link href="/scaling-lab">Open the Scaling Lab →</Link>
           </p>
         </section>
       </div>
@@ -398,9 +398,9 @@ export default function Home() {
           <nav aria-label="Scaling Lab pages">
             <h3>Scaling Lab</h3>
             {scalingLab.map(([t, h]) => (
-              <a key={h} href={h}>
+              <Link key={h} href={h}>
                 {t}
-              </a>
+              </Link>
             ))}
           </nav>
           <nav aria-label="More pages">

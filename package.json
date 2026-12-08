@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
-    "lab:test": "tsx --test tests/lab-packets.test.ts tests/api-catalog.test.ts tests/caching-playbook.test.ts",
+    "lab:test": "tsx --test tests/lab-packets.test.ts tests/api-catalog.test.ts tests/caching-playbook.test.ts tests/scaling-lab.test.ts",
     "pyapi:test": "cd apps/fastapi && python -m pytest -q"
   },
   "dependencies": {
@@ -39,6 +39,7 @@
     "react": "19.2.6",
     "react-awesome-reveal": "^4.3.1",
     "react-dom": "19.2.6",
+    "recharts": "^3.11.3",
     "three": "^0.186.1",
     "tsx": "^4.23.15",
     "ws": "^8.21.0"

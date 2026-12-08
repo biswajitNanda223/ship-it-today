@@ -7,4 +7,3 @@ coverage
 *.tar.gz
 package-lock.json
 
-public/scaling-lab
