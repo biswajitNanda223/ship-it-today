@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
       { source: "/lab/protocols/:slug", destination: "/protocols/:slug", permanent: true },
     ];
   },
+  async rewrites() {
+    // the Scaling Lab is a self-contained static page in public/scaling-lab
+    return [{ source: "/scaling-lab", destination: "/scaling-lab/index.html" }];
+  },
   async headers() {
     return [
       // the service worker must always be revalidated, or updates never reach users

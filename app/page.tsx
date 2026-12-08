@@ -38,6 +38,7 @@ const apiLab: [string, string, string][] = [
   ["Trading API lab", "/api-lab/trading", "Candles, orders and rate limits"],
   ["Endpoint reference", "/api-lab/reference", "Every endpoint of every service, checked against the code"],
   ["Try a request", "/api-lab/try", "Send real requests, including SSE and WebSocket"],
+  ["Backend scaling lab", "/scaling-lab", "CPU cores, event loops, and an AKS map from 0 to 1M users"],
 ];
 
 const topics = ["Load balancing", "Caching", "Sharding", "Consensus", "Message queues", "Rate limiting", "CDNs", "Replication", "Consistent hashing", "Observability", "Event sourcing", "CAP theorem", "Idempotency", "Backpressure", "Circuit breakers", "Rolling deploys"];
