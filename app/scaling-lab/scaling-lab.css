@@ -904,3 +904,33 @@
     transition: none;
   }
 }
+
+.sl-hint {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 5;
+  font: 11px var(--mono);
+  color: var(--muted);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 7px;
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  .sl-flow.tall {
+    height: 400px;
+  }
+  .sl-flow.huge {
+    height: 70vh;
+  }
+}
+@media (max-width: 700px) {
+  .sl-flow.sim {
+    height: 290px;
+  }
+  .sl-flow .sl-legend {
+    display: none;
+  }
+}

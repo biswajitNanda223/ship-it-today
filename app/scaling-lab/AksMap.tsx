@@ -12,6 +12,7 @@ import {
   type NodeChange,
   type NodeProps,
 } from "@xyflow/react";
+import { useNarrow } from "./useNarrow";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
   CartesianGrid,
@@ -368,6 +369,7 @@ export function AksMap() {
   const [sel, setSel] = useState("backend");
   const [playing, setPlaying] = useState(false);
   const [big, setBig] = useState(false);
+  const narrow = useNarrow();
   const [moved, setMoved] = useState<Record<string, { x: number; y: number }>>({});
   const set = <K extends keyof Inputs>(k: K, v: Inputs[K]) => setInp((p) => ({ ...p, [k]: v }));
 
@@ -699,6 +701,7 @@ export function AksMap() {
 
         <div className="sl-grid" style={{ minWidth: 0 }}>
           <div className={`sl-flow ${big ? "huge" : "tall"}`} aria-label="AKS architecture graph">
+            {narrow && <div className="sl-hint">Drag to pan, pinch to zoom, tap a tier</div>}
             <div className="sl-tools">
               <button type="button" className="sl-btn" onClick={() => setBig((b) => !b)}>
                 {big ? "Shrink" : "Expand"}
@@ -740,7 +743,7 @@ export function AksMap() {
               </div>
             </div>
             <ReactFlow
-              key={`${sig}-${big}`}
+              key={`${sig}-${big}-${narrow}`}
               nodes={nodes}
               edges={edges}
               nodeTypes={nodeTypes}
@@ -748,8 +751,9 @@ export function AksMap() {
               onNodeClick={(_, n) => {
                 if (n.type === "tier") setSel(n.id);
               }}
-              fitView
+              fitView={!narrow}
               fitViewOptions={{ padding: 0.03 }}
+              defaultViewport={narrow ? { x: 8, y: 8, zoom: 0.6 } : undefined}
               minZoom={0.2}
               maxZoom={1.5}
               nodesConnectable={false}

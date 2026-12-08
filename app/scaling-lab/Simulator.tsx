@@ -11,6 +11,7 @@ import {
   type Node,
   type NodeProps,
 } from "@xyflow/react";
+import { useNarrow } from "./useNarrow";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   CartesianGrid,
@@ -296,6 +297,7 @@ function buildGraph(
 
 /* ---------- component ---------- */
 export function Simulator() {
+  const narrow = useNarrow();
   const [mode, setMode] = useState<Mode>("loop");
   const [cores, setCores] = useState(4);
   const [procs, setProcs] = useState(1);
@@ -486,14 +488,16 @@ export function Simulator() {
           </div>
         </div>
         <div className="sl-grid" style={{ minWidth: 0 }}>
-          <div className="sl-flow tall" aria-label="Request flow through the server">
+          <div className="sl-flow tall sim" aria-label="Request flow through the server">
+            {narrow && <div className="sl-hint">Drag to pan, pinch to zoom</div>}
             <ReactFlow
-              key={`${mode}-${procs}-${cores}`}
+              key={`${mode}-${procs}-${cores}-${narrow}`}
               nodes={graph.nodes}
               edges={graph.edges}
               nodeTypes={simNodeTypes}
-              fitView
+              fitView={!narrow}
               fitViewOptions={{ padding: 0.08 }}
+              defaultViewport={narrow ? { x: 8, y: 24, zoom: 0.62 } : undefined}
               minZoom={0.25}
               maxZoom={1.4}
               nodesConnectable={false}
