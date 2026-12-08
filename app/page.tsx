@@ -143,7 +143,9 @@ export default function Home() {
           <div className="hm-hero-in">
             <div className="hm-hero-copy">
               <p className="hm-eyebrow">Interactive engineering curriculum</p>
-              <h1 id="h-hero">Understand how systems, networks and APIs actually work.</h1>
+              <h1 id="h-hero">
+                Understand how systems, networks and APIs <em>actually work.</em>
+              </h1>
               <p className="hm-lede">
                 Step through architectures as diagrams, read protocol packets byte by byte, and call
                 real APIs. Free, hands-on, and available offline.

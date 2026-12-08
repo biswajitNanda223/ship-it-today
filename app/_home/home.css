@@ -916,10 +916,111 @@ body:has(.hm) .scroll-progress {
   display: none;
 }
 
-/* Performance: nothing on this page animates in the background. Only the header scroll bar moves,
-   and it runs on the compositor. */
-.hm *:not(.hm-progress) {
-  animation: none !important;
+/* Performance rule: every animation here changes only transform or opacity, so it runs on the compositor
+   and never triggers layout. The one SVG stroke animation is off. */
+.hm .hm-art-arrow {
+  animation: none;
+}
+
+/* brand mark: the original offset lime block */
+.hm .hm-mark {
+  box-shadow: 4px 4px 0 var(--h-lime);
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.hm .hm-brand:hover .hm-mark {
+  transform: translate(-1px, -1px) rotate(-6deg);
+  box-shadow: 6px 6px 0 var(--h-lime);
+}
+
+/* hero accents carried over from the original theme */
+.hm .hm-hero h1 em {
+  background: linear-gradient(
+    transparent 62%,
+    color-mix(in srgb, var(--h-lime) 75%, transparent) 62% 92%,
+    transparent 92%
+  );
+  padding-inline: 2px;
+}
+.hm .hm-btn.primary {
+  box-shadow: 4px 4px 0 var(--h-lime);
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    background-color 0.15s;
+}
+.hm .hm-btn.primary:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--h-lime);
+}
+.hm .hm-btn:active {
+  transform: translate(1px, 1px);
+}
+.hm .hm-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 2px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: var(--h-lime);
+  box-shadow: 0 0 0 1px var(--h-ink);
+}
+
+/* staged entrance: plays once, compositor only */
+.hm .hm-hero-copy > *,
+.hm .hm-paths {
+  animation: hm-in 0.7s var(--ease) both;
+}
+.hm .hm-hero-copy > :nth-child(2) {
+  animation-delay: 0.06s;
+}
+.hm .hm-hero-copy > :nth-child(3) {
+  animation-delay: 0.12s;
+}
+.hm .hm-hero-copy > :nth-child(4) {
+  animation-delay: 0.18s;
+}
+.hm .hm-hero-copy > :nth-child(5) {
+  animation-delay: 0.24s;
+}
+.hm .hm-paths {
+  animation-delay: 0.2s;
+}
+.hm .hm-paths li {
+  animation: hm-in 0.55s var(--ease) both;
+}
+.hm .hm-paths li:nth-child(1) {
+  animation-delay: 0.3s;
+}
+.hm .hm-paths li:nth-child(2) {
+  animation-delay: 0.36s;
+}
+.hm .hm-paths li:nth-child(3) {
+  animation-delay: 0.42s;
+}
+.hm .hm-paths li:nth-child(4) {
+  animation-delay: 0.48s;
+}
+.hm .hm-paths li:nth-child(5) {
+  animation-delay: 0.54s;
+}
+.hm .hm-topics-in li {
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    transform 0.15s var(--ease);
+}
+.hm .hm-topics-in li:hover {
+  border-color: var(--h-purple);
+  background: var(--h-soft);
+  transform: translateY(-2px);
+}
+
+/* smooth anchor jumps from the header, home page only */
+html:has(.hm) {
+  scroll-behavior: smooth;
 }
 
 .hm .hm-topics {
