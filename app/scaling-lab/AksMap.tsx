@@ -13,7 +13,7 @@ import {
   type NodeProps,
 } from "@xyflow/react";
 import { useNarrow } from "./useNarrow";
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import {
   CartesianGrid,
   ComposedChart,
@@ -373,7 +373,9 @@ export function AksMap() {
   const [moved, setMoved] = useState<Record<string, { x: number; y: number }>>({});
   const set = <K extends keyof Inputs>(k: K, v: Inputs[K]) => setInp((p) => ({ ...p, [k]: v }));
 
-  const m = useMemo(() => model(inp), [inp]);
+  // heavy graph/model work follows the slider with low priority so dragging stays smooth
+  const dinp = useDeferredValue(inp);
+  const m = useMemo(() => model(dinp), [dinp]);
   const { dau: _dau, ...rest } = inp;
   void _dau;
   // milestones do not depend on the current user count
@@ -382,11 +384,11 @@ export function AksMap() {
     () => milestones({ ...(JSON.parse(restKey) as Omit<Inputs, "dau">), dau: 0 }),
     [restKey],
   );
-  const vis = useMemo(() => visibility(m, inp), [m, inp]);
+  const vis = useMemo(() => visibility(m, dinp), [m, dinp]);
   const sig = Object.values(vis)
     .map((v) => (v ? 1 : 0))
     .join("");
-  const data = useMemo(() => nodeData(m, inp), [m, inp]);
+  const data = useMemo(() => nodeData(m, dinp), [m, dinp]);
   const edges = useMemo(() => buildEdges(m, vis), [m, vis]);
   const nodes = useMemo<AnyNode[]>(() => {
     const z: ZoneNode[] = ZONES.map((zn) => ({
@@ -423,13 +425,13 @@ export function AksMap() {
     let v = dauToSlider(inp.dau);
     if (v >= 995) v = 0;
     const id = setInterval(() => {
-      v += 4;
+      v += 6;
       if (v >= 1000) {
         v = 1000;
         setPlaying(false);
       }
       setInp((p) => ({ ...p, dau: sliderToDau(v) }));
-    }, 80);
+    }, 120);
     return () => clearInterval(id);
     // restart only when play is toggled
     // eslint-disable-next-line react-hooks/exhaustive-deps

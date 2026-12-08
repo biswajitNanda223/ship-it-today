@@ -19,7 +19,7 @@ function safeEqual(a, b) {
 }
 
 export function build() {
-  const app = Fastify({ logger: true, bodyLimit: 1_048_576 });
+  const app = Fastify({ logger: { level: "warn" }, bodyLimit: 1_048_576 }) // warn+ only: no "server listening" or per-request lines;
 
   // Keep the exact bytes: the signature is computed over the raw body, and
   // re-serialising parsed JSON would change it.

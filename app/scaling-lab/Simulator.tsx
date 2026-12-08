@@ -12,7 +12,7 @@ import {
   type NodeProps,
 } from "@xyflow/react";
 import { useNarrow } from "./useNarrow";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, startTransition, useEffect, useMemo, useRef, useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -113,7 +113,7 @@ function viewOf(s: Simulation, hist: Point[]): View {
     backlog: s.backlog(),
     dropped: s.dropped,
     inSystem: s.inSystem,
-    hist: hist.slice(),
+    hist,
   };
 }
 
@@ -295,6 +295,154 @@ function buildGraph(
   return { nodes, edges };
 }
 
+/* Charts only re-render when a new history sample arrives (every 250 sim-ms), not on every paint. */
+const SimCharts = memo(function SimCharts({
+  hist,
+  yMax,
+  base,
+  rps,
+  cap,
+}: {
+  hist: Point[];
+  yMax: number;
+  base: number;
+  rps: number;
+  cap: number;
+}) {
+  return (
+    <div className="sl-grid sl-g2">
+      <div className="sl-card">
+        <h3>Latency over the last 35 s (ms)</h3>
+        <div className="sl-chart" role="img" aria-label="p50, p95 and p99 latency over time">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={hist} margin={{ top: 10, right: 8, bottom: 0, left: -10 }}>
+              <CartesianGrid stroke="var(--line)" vertical={false} />
+              <XAxis
+                dataKey="s"
+                type="number"
+                domain={["dataMin", "dataMax"]}
+                tickFormatter={(v: number) => `${v.toFixed(0)}s`}
+                tick={{ fontSize: 11 }}
+                stroke="var(--muted)"
+              />
+              <YAxis
+                domain={[0, yMax]}
+                tickFormatter={(v: number) => fmt(v)}
+                tick={{ fontSize: 11 }}
+                stroke="var(--muted)"
+                allowDataOverflow
+              />
+              <Tooltip
+                formatter={(v) => `${fmt(Number(v))} ms`}
+                labelFormatter={(l) => `t = ${Number(l).toFixed(1)} s`}
+              />
+              <ReferenceLine
+                y={base}
+                stroke="var(--muted)"
+                strokeDasharray="5 4"
+                label={{
+                  value: "unloaded",
+                  fontSize: 10,
+                  fill: "var(--muted)",
+                  position: "insideTopLeft",
+                }}
+              />
+              <Line
+                dataKey="p50"
+                name="p50"
+                stroke="var(--sl-ok)"
+                dot={false}
+                strokeWidth={2}
+                isAnimationActive={false}
+              />
+              <Line
+                dataKey="p95"
+                name="p95"
+                stroke="var(--sl-bad)"
+                dot={false}
+                strokeWidth={2.5}
+                isAnimationActive={false}
+              />
+              <Line
+                dataKey="p99"
+                name="p99"
+                stroke="var(--purple)"
+                dot={false}
+                strokeWidth={1.5}
+                strokeDasharray="4 3"
+                isAnimationActive={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+      <div className="sl-card">
+        <h3>Throughput against offered load (req/s)</h3>
+        <div
+          className="sl-chart"
+          role="img"
+          aria-label="Throughput over time against the offered load and the ceiling"
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={hist} margin={{ top: 10, right: 8, bottom: 0, left: -10 }}>
+              <CartesianGrid stroke="var(--line)" vertical={false} />
+              <XAxis
+                dataKey="s"
+                type="number"
+                domain={["dataMin", "dataMax"]}
+                tickFormatter={(v: number) => `${v.toFixed(0)}s`}
+                tick={{ fontSize: 11 }}
+                stroke="var(--muted)"
+              />
+              <YAxis
+                domain={[0, Math.max(rps, cap) * 1.15]}
+                tickFormatter={(v: number) => fmt(v)}
+                tick={{ fontSize: 11 }}
+                stroke="var(--muted)"
+                allowDataOverflow
+              />
+              <Tooltip
+                formatter={(v) => `${fmt(Number(v))}/s`}
+                labelFormatter={(l) => `t = ${Number(l).toFixed(1)} s`}
+              />
+              <ReferenceLine
+                y={rps}
+                stroke="var(--purple)"
+                strokeDasharray="5 4"
+                label={{
+                  value: "offered",
+                  fontSize: 10,
+                  fill: "var(--purple)",
+                  position: "insideTopLeft",
+                }}
+              />
+              <ReferenceLine
+                y={cap}
+                stroke="var(--sl-bad)"
+                strokeDasharray="2 3"
+                label={{
+                  value: "ceiling",
+                  fontSize: 10,
+                  fill: "var(--sl-bad)",
+                  position: "insideBottomRight",
+                }}
+              />
+              <Line
+                dataKey="tp"
+                name="served"
+                stroke="var(--sl-ok)"
+                dot={false}
+                strokeWidth={2.5}
+                isAnimationActive={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    </div>
+  );
+});
+
 /* ---------- component ---------- */
 export function Simulator() {
   const narrow = useNarrow();
@@ -310,6 +458,8 @@ export function Simulator() {
     viewOf(makeSim({ mode: "loop", cores: 4, procs: 1, rps: 150, cpuMs: 5, ioMs: 50 }), []),
   );
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  const visibleRef = useRef(true);
   const simRef = useRef<Simulation | null>(null);
   const loadRef = useRef({ rps, cpuMs, ioMs });
   const playRef = useRef({ speed, paused });
@@ -321,18 +471,34 @@ export function Simulator() {
   useEffect(() => {
     playRef.current = { speed, paused };
   }, [speed, paused]);
+  // do no work while the simulator is scrolled off screen or the tab is hidden
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => (visibleRef.current = e.isIntersecting), {
+      rootMargin: "120px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // one simulation per structure (mode, cores, processes); load changes keep it running
   useEffect(() => {
     const sim = makeSim({ mode, cores, procs, ...loadRef.current, cpuMs: loadRef.current.cpuMs });
     simRef.current = sim;
     const hist: Point[] = [];
+    let histOut: Point[] = [];
     let nextSample = sim.t + 250;
     let last = performance.now();
     let acc = 0;
     let lastPaint = 0;
     let raf = 0;
     const frame = (now: number) => {
+      if (!visibleRef.current || document.hidden) {
+        last = now;
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = Math.min(100, now - last);
       last = now;
       if (!playRef.current.paused) {
@@ -351,11 +517,12 @@ export function Simulator() {
           });
           if (hist.length > 140) hist.shift();
           nextSample += 250;
+          histOut = hist.slice();
         }
       }
-      if (now - lastPaint > 100) {
+      if (now - lastPaint > 125) {
         lastPaint = now;
-        setView(viewOf(sim, hist));
+        startTransition(() => setView(viewOf(sim, histOut)));
       }
       raf = requestAnimationFrame(frame);
     };
@@ -378,7 +545,19 @@ export function Simulator() {
   );
   const cap = ceiling(cfg);
   const base = cpuMs + ioMs;
-  const graph = useMemo(() => buildGraph(view, cfg), [view, cfg]);
+  const [cache] = useState(() => new Map<string, { key: string; v: unknown }>());
+  const graph = useMemo(() => {
+    const g = buildGraph(view, cfg);
+    // reuse unchanged node/edge objects so React Flow only re-renders what changed
+    const keep = <T extends { id: string }>(x: T): T => {
+      const key = JSON.stringify(x);
+      const hit = cache.get(x.id);
+      if (hit && hit.key === key) return hit.v as T;
+      cache.set(x.id, { key, v: x });
+      return x;
+    };
+    return { nodes: g.nodes.map(keep), edges: g.edges.map(keep) };
+  }, [view, cfg, cache]);
   const { stats } = view;
   const overloaded = rps > cap * 1.02;
 
@@ -412,7 +591,7 @@ export function Simulator() {
   const yMax = Math.max(base * 1.6, ...view.hist.map((h) => h.p99));
 
   return (
-    <div>
+    <div ref={rootRef}>
       <div className="sl-row sl-mt" role="group" aria-label="Presets">
         {PRESETS.map((p) => (
           <button key={p.n} type="button" className="sl-btn" onClick={() => apply(p)}>
@@ -518,136 +697,7 @@ export function Simulator() {
               </div>
             ))}
           </div>
-          <div className="sl-grid sl-g2">
-            <div className="sl-card">
-              <h3>Latency over the last 35 s (ms)</h3>
-              <div className="sl-chart" role="img" aria-label="p50, p95 and p99 latency over time">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={view.hist} margin={{ top: 10, right: 8, bottom: 0, left: -10 }}>
-                    <CartesianGrid stroke="var(--line)" vertical={false} />
-                    <XAxis
-                      dataKey="s"
-                      type="number"
-                      domain={["dataMin", "dataMax"]}
-                      tickFormatter={(v: number) => `${v.toFixed(0)}s`}
-                      tick={{ fontSize: 11 }}
-                      stroke="var(--muted)"
-                    />
-                    <YAxis
-                      domain={[0, yMax]}
-                      tickFormatter={(v: number) => fmt(v)}
-                      tick={{ fontSize: 11 }}
-                      stroke="var(--muted)"
-                      allowDataOverflow
-                    />
-                    <Tooltip
-                      formatter={(v) => `${fmt(Number(v))} ms`}
-                      labelFormatter={(l) => `t = ${Number(l).toFixed(1)} s`}
-                    />
-                    <ReferenceLine
-                      y={base}
-                      stroke="var(--muted)"
-                      strokeDasharray="5 4"
-                      label={{
-                        value: "unloaded",
-                        fontSize: 10,
-                        fill: "var(--muted)",
-                        position: "insideTopLeft",
-                      }}
-                    />
-                    <Line
-                      dataKey="p50"
-                      name="p50"
-                      stroke="var(--sl-ok)"
-                      dot={false}
-                      strokeWidth={2}
-                      isAnimationActive={false}
-                    />
-                    <Line
-                      dataKey="p95"
-                      name="p95"
-                      stroke="var(--sl-bad)"
-                      dot={false}
-                      strokeWidth={2.5}
-                      isAnimationActive={false}
-                    />
-                    <Line
-                      dataKey="p99"
-                      name="p99"
-                      stroke="var(--purple)"
-                      dot={false}
-                      strokeWidth={1.5}
-                      strokeDasharray="4 3"
-                      isAnimationActive={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-            <div className="sl-card">
-              <h3>Throughput against offered load (req/s)</h3>
-              <div
-                className="sl-chart"
-                role="img"
-                aria-label="Throughput over time against the offered load and the ceiling"
-              >
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={view.hist} margin={{ top: 10, right: 8, bottom: 0, left: -10 }}>
-                    <CartesianGrid stroke="var(--line)" vertical={false} />
-                    <XAxis
-                      dataKey="s"
-                      type="number"
-                      domain={["dataMin", "dataMax"]}
-                      tickFormatter={(v: number) => `${v.toFixed(0)}s`}
-                      tick={{ fontSize: 11 }}
-                      stroke="var(--muted)"
-                    />
-                    <YAxis
-                      domain={[0, Math.max(rps, cap) * 1.15]}
-                      tickFormatter={(v: number) => fmt(v)}
-                      tick={{ fontSize: 11 }}
-                      stroke="var(--muted)"
-                      allowDataOverflow
-                    />
-                    <Tooltip
-                      formatter={(v) => `${fmt(Number(v))}/s`}
-                      labelFormatter={(l) => `t = ${Number(l).toFixed(1)} s`}
-                    />
-                    <ReferenceLine
-                      y={rps}
-                      stroke="var(--purple)"
-                      strokeDasharray="5 4"
-                      label={{
-                        value: "offered",
-                        fontSize: 10,
-                        fill: "var(--purple)",
-                        position: "insideTopLeft",
-                      }}
-                    />
-                    <ReferenceLine
-                      y={cap}
-                      stroke="var(--sl-bad)"
-                      strokeDasharray="2 3"
-                      label={{
-                        value: "ceiling",
-                        fontSize: 10,
-                        fill: "var(--sl-bad)",
-                        position: "insideBottomRight",
-                      }}
-                    />
-                    <Line
-                      dataKey="tp"
-                      name="served"
-                      stroke="var(--sl-ok)"
-                      dot={false}
-                      strokeWidth={2.5}
-                      isAnimationActive={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
+          <SimCharts hist={view.hist} yMax={yMax} base={base} rps={rps} cap={cap} />
           <div
             className={`sl-callout${overloaded || view.dropped > 0 ? " bad" : ""}`}
             aria-live="polite"

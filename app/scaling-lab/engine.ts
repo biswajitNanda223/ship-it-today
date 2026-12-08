@@ -290,22 +290,30 @@ export class Simulation {
   }
 
   /** Throughput and latency percentiles over the last `windowMs`. */
+  private statsKey = "";
+  private statsVal: Stats | null = null;
+
   stats(windowMs = 3000): Stats {
+    // several callers per paint ask for the same window at the same time
+    const key = `${this.t}:${windowMs}`;
+    if (this.statsVal && key === this.statsKey) return this.statsVal;
     const cut = this.t - windowMs;
     let i = 0;
     while (i < this.done.length && this.done[i].t < cut) i++;
     if (i > 0) this.done.splice(0, i);
-    const lat = this.done.map((d) => d.lat).sort((a, b) => a - b);
+    const lat = Float64Array.from(this.done, (d) => d.lat).sort(); // typed-array sort is numeric and much faster
     const pct = (q: number) =>
       lat.length ? lat[Math.min(lat.length - 1, Math.floor(q * lat.length))] : 0;
     const span = Math.min(windowMs, this.t) / 1000 || 1;
-    return {
+    this.statsKey = key;
+    this.statsVal = {
       throughput: lat.length / span,
       p50: pct(0.5),
       p95: pct(0.95),
       p99: pct(0.99),
       samples: lat.length,
     };
+    return this.statsVal;
   }
 
   utilisation(): number {
