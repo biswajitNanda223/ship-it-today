@@ -1,21 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { designCatalog, designDocsCatalog, protocolCatalog, protocolDocsCatalog } from "./_lab/catalog";
+import {
+  designCatalog,
+  designDocsCatalog,
+  protocolCatalog,
+  protocolDocsCatalog,
+} from "./_lab/catalog";
 import { designLessons, designModules } from "./_lab/data/design";
 import { questions } from "./_lab/data/practice";
 import { protocolLessons } from "./_lab/data/protocols";
 import { networkingDocs } from "./_lab/docs/networkingDocs";
 import { systemDesignDocs } from "./_lab/docs/systemDesignDocs";
 import { endpoints } from "./api-lab/catalog";
-import { ArtApi, ArtCards, ArtCluster, ArtPackets, ArtScale, HeroScene } from "./_home/Art";
+import { ArtApi, ArtCards, ArtCluster, ArtPackets, ArtScale } from "./_home/Art";
 import { CountUp } from "./_home/CountUp";
 import { HomeHeader, type SearchItem } from "./_home/HomeHeader";
-import { Marquee } from "./_home/Marquee";
 import "./_home/home.css";
 
 export const metadata: Metadata = {
   title: "Ship It Today — Learn how systems and networks really work",
-  description: "Interactive system design, a byte-level protocol explorer, an interview academy, an API lab and a backend scaling lab. Free, in your browser, and it works offline.",
+  description:
+    "Interactive system design, a byte-level protocol explorer, an interview academy, an API lab and a backend scaling lab. Free, in your browser, and it works offline.",
 };
 
 // Runs before first paint so a saved dark theme never flashes light.
@@ -36,16 +41,26 @@ const apiLab: [string, string, string][] = [
   ["GenAI backend studio", "/api-lab/genai", "Gateways, RAG, streaming and cost controls"],
   ["RustGIS spatial lab", "/api-lab/rustgis", "A live Rust geospatial service"],
   ["Trading API lab", "/api-lab/trading", "Candles, orders and rate limits"],
-  ["Endpoint reference", "/api-lab/reference", "Every endpoint of every service, checked against the code"],
+  [
+    "Endpoint reference",
+    "/api-lab/reference",
+    "Every endpoint of every service, checked against the code",
+  ],
   ["Try a request", "/api-lab/try", "Send real requests, including SSE and WebSocket"],
 ];
 
 const scalingLab: [string, string, string][] = [
-  ["CPU cores and async", "/scaling-lab", "Cores, threads and event loops, with a live Fastify vs FastAPI simulator"],
-  ["AKS from 0 to 1M users", "/scaling-lab/aks", "A live React Flow map of backend, frontend, Celery and broker with the vertical breakpoint"],
+  [
+    "CPU cores and async",
+    "/scaling-lab",
+    "Cores, threads and event loops, with a live Fastify vs FastAPI simulator",
+  ],
+  [
+    "AKS from 0 to 1M users",
+    "/scaling-lab/aks",
+    "A live React Flow map of backend, frontend, Celery and broker with the vertical breakpoint",
+  ],
 ];
-
-const topics = ["Load balancing", "Caching", "Sharding", "Consensus", "Message queues", "Rate limiting", "CDNs", "Replication", "Consistent hashing", "Observability", "Event sourcing", "CAP theorem", "Idempotency", "Backpressure", "Circuit breakers", "Rolling deploys"];
 
 export default function Home() {
   const core = protocolLessons.filter((p) => p.group === "core").length;
@@ -54,16 +69,36 @@ export default function Home() {
 
   // everything searchable from the header
   const items: SearchItem[] = [
-    ...designCatalog.map((c) => ({ title: c.title, href: c.href, group: "System design", meta: c.group })),
+    ...designCatalog.map((c) => ({
+      title: c.title,
+      href: c.href,
+      group: "System design",
+      meta: c.group,
+    })),
     ...[
       ["Practice", "/system-design/practice"],
       ["Design Lab", "/system-design/design-lab"],
       ["Cheatsheets", "/system-design/cheatsheets"],
       ["Caching playbook", "/system-design/playbooks/caching"],
     ].map(([title, href]) => ({ title, href, group: "System design", meta: "tool" })),
-    ...designDocsCatalog.map((c) => ({ title: c.title, href: c.href, group: "Guide", meta: "System design" })),
-    ...protocolCatalog.map((c) => ({ title: c.title.split(" — ")[0] + " — " + (c.title.split(" — ")[1] ?? ""), href: c.href, group: "Protocol", meta: c.group })),
-    ...protocolDocsCatalog.map((c) => ({ title: c.title, href: c.href, group: "Guide", meta: "Networking" })),
+    ...designDocsCatalog.map((c) => ({
+      title: c.title,
+      href: c.href,
+      group: "Guide",
+      meta: "System design",
+    })),
+    ...protocolCatalog.map((c) => ({
+      title: c.title.split(" — ")[0] + " — " + (c.title.split(" — ")[1] ?? ""),
+      href: c.href,
+      group: "Protocol",
+      meta: c.group,
+    })),
+    ...protocolDocsCatalog.map((c) => ({
+      title: c.title,
+      href: c.href,
+      group: "Guide",
+      meta: "Networking",
+    })),
     ...academy.map(([title, href, meta]) => ({ title, href, group: "Academy", meta })),
     ...apiLab.map(([title, href, meta]) => ({ title, href, group: "API Lab", meta })),
     ...scalingLab.map(([title, href, meta]) => ({ title, href, group: "Scaling Lab", meta })),
@@ -79,49 +114,21 @@ export default function Home() {
 
       <div role="main" id="top">
         {/* ───────── Hero ───────── */}
-        <section className="hm-hero">
-          <span className="hm-blob b1" aria-hidden="true" />
-          <span className="hm-blob b2" aria-hidden="true" />
-          <span className="hm-blob b3" aria-hidden="true" />
+        <section className="hm-hero" aria-labelledby="h-hero">
           <div className="hm-hero-in">
             <div className="hm-hero-copy">
-              <span className="hm-pill">
-                <i /> Free · interactive · works offline
-              </span>
-              <h1>
-                See how
-                <br />
-                <span className="hm-sr">systems, networks, packets or APIs work.</span>
-                <span className="hm-rotor" aria-hidden="true">
-                  <span>
-                    <b>
-                      <em>systems</em> work.
-                    </b>
-                    <b>
-                      <em>networks</em> work.
-                    </b>
-                    <b>
-                      <em>packets</em> work.
-                    </b>
-                    <b>
-                      <em>APIs</em> work.
-                    </b>
-                    <b>
-                      <em>systems</em> work.
-                    </b>
-                  </span>
-                </span>
-              </h1>
-              <p>Step through architectures as animated diagrams, read every packet byte by byte, and call real APIs. One place, five focused sections.</p>
+              <p className="hm-eyebrow">Interactive engineering curriculum</p>
+              <h1 id="h-hero">Understand how systems, networks and APIs actually work.</h1>
+              <p className="hm-lede">
+                Step through architectures as diagrams, read protocol packets byte by byte, and call
+                real APIs. Free, hands-on, and available offline.
+              </p>
               <div className="hm-cta">
                 <Link className="hm-btn primary" href="/system-design">
-                  Start with system design <span aria-hidden="true">→</span>
+                  Start with system design
                 </Link>
                 <Link className="hm-btn" href="/protocols">
                   Explore networking
-                </Link>
-                <Link className="hm-btn" href="/scaling-lab">
-                  Scaling lab
                 </Link>
               </div>
               <ul className="hm-stats" aria-label="The site in numbers">
@@ -144,27 +151,37 @@ export default function Home() {
                   live API endpoints
                 </li>
               </ul>
+            </div>
+
+            <nav className="hm-paths" aria-label="Sections">
+              <p className="hm-paths-title">Choose a section</p>
+              <ul>
+                {(
+                  [
+                    ["System design", "/system-design", "Architectures that scale, step by step"],
+                    ["Networking", "/protocols", "Protocols and packets, byte by byte"],
+                    ["Academy", "/learn", "High-level and low-level design, object design"],
+                    ["API Lab", "/api-lab", "REST, public APIs and GenAI backends"],
+                    ["Scaling Lab", "/scaling-lab", "CPU, async and Kubernetes capacity"],
+                  ] as const
+                ).map(([title, href, desc]) => (
+                  <li key={href}>
+                    <Link href={href}>
+                      <span>
+                        <b>{title}</b>
+                        <small>{desc}</small>
+                      </span>
+                      <i aria-hidden="true">→</i>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
               <p className="hm-hint">
                 Press <kbd>/</kbd> to search everything
               </p>
-            </div>
-
-            <div className="hm-hero-card" aria-hidden="false">
-              <div className="hm-card-bar">
-                <i />
-                <i />
-                <i />
-                <span>live · load balancing</span>
-              </div>
-              <HeroScene />
-              <span className="hm-chip c1">200 OK · 18 ms</span>
-              <span className="hm-chip c2">cache HIT</span>
-              <span className="hm-chip c3">p95 stays flat</span>
-            </div>
+            </nav>
           </div>
         </section>
-
-        <Marquee top={topics} bottom={protocolLessons.slice(0, 24).map((p) => p.name)} />
 
         {/* ───────── System design ───────── */}
         <section className="hm-block hm-reveal" id="system-design" aria-labelledby="h-sd">
@@ -175,7 +192,10 @@ export default function Home() {
                 <h2 id="h-sd">
                   Design it. <em>Scale it.</em>
                 </h2>
-                <p>A step-through course on how real architectures grow and fail, plus tools to practise and written guides to go deeper.</p>
+                <p>
+                  A step-through course on how real architectures grow and fail, plus tools to
+                  practise and written guides to go deeper.
+                </p>
               </div>
               <ul className="hm-facts" aria-label="System design in numbers">
                 <li>
@@ -206,12 +226,42 @@ export default function Home() {
           <div className="hm-links">
             {(
               [
-                ["The course", "/system-design", `${designLessons.length} interactive lessons from one server to whole systems.`, "Start learning"],
-                ["Practice", "/system-design/practice", `${questions.length} questions across every module with instant explanations.`, "Test yourself"],
-                ["Design Lab", "/system-design/design-lab", "Move sliders and toggle components; watch the architecture and numbers respond.", "Size a system"],
-                ["Cheatsheets", "/system-design/cheatsheets", "Latency numbers, capacity rules, availability maths and patterns.", "Open reference"],
-                ["Caching playbook", "/system-design/playbooks/caching", "12 caching strategies with animated flows, live eviction simulators and tested TypeScript.", "Watch it work"],
-                ["Written guides", "/system-design/docs", `${systemDesignDocs.length} in-depth articles, including security and defence in depth.`, "Read the guides"],
+                [
+                  "The course",
+                  "/system-design",
+                  `${designLessons.length} interactive lessons from one server to whole systems.`,
+                  "Start learning",
+                ],
+                [
+                  "Practice",
+                  "/system-design/practice",
+                  `${questions.length} questions across every module with instant explanations.`,
+                  "Test yourself",
+                ],
+                [
+                  "Design Lab",
+                  "/system-design/design-lab",
+                  "Move sliders and toggle components; watch the architecture and numbers respond.",
+                  "Size a system",
+                ],
+                [
+                  "Cheatsheets",
+                  "/system-design/cheatsheets",
+                  "Latency numbers, capacity rules, availability maths and patterns.",
+                  "Open reference",
+                ],
+                [
+                  "Caching playbook",
+                  "/system-design/playbooks/caching",
+                  "12 caching strategies with animated flows, live eviction simulators and tested TypeScript.",
+                  "Watch it work",
+                ],
+                [
+                  "Written guides",
+                  "/system-design/docs",
+                  `${systemDesignDocs.length} in-depth articles, including security and defence in depth.`,
+                  "Read the guides",
+                ],
               ] as const
             ).map(([t, h, d, c], i) => (
               <Link key={h} href={h} className="hm-link" style={{ ["--i" as string]: i }}>
@@ -235,7 +285,10 @@ export default function Home() {
                 <h2 id="h-net">
                   Watch the internet <em>work.</em>
                 </h2>
-                <p>An explorer that animates packets across a network and decodes each one, with byte-by-byte guides to the headers that run the internet.</p>
+                <p>
+                  An explorer that animates packets across a network and decodes each one, with
+                  byte-by-byte guides to the headers that run the internet.
+                </p>
               </div>
               <ul className="hm-facts" aria-label="Networking in numbers">
                 <li>
@@ -266,10 +319,30 @@ export default function Home() {
           <div className="hm-links">
             {(
               [
-                ["Protocol explorer", "/protocols", "Network and sequence views, a packet table, and a hex decoder. Filter by OSI layer.", "Explore protocols"],
-                ["Byte-by-byte guides", "/protocols/docs", "Ethernet, IPv4, TCP, DNS, HTTP and TLS dissected field by field, with real checksums.", "Read the guides"],
-                ["Start with TCP", "/protocols/tcp", "The three-way handshake, sequence numbers and teardown, decoded.", "Open TCP"],
-                ["Start with TLS", "/protocols/tls", "A ClientHello field by field, then the one-round-trip handshake.", "Open TLS"],
+                [
+                  "Protocol explorer",
+                  "/protocols",
+                  "Network and sequence views, a packet table, and a hex decoder. Filter by OSI layer.",
+                  "Explore protocols",
+                ],
+                [
+                  "Byte-by-byte guides",
+                  "/protocols/docs",
+                  "Ethernet, IPv4, TCP, DNS, HTTP and TLS dissected field by field, with real checksums.",
+                  "Read the guides",
+                ],
+                [
+                  "Start with TCP",
+                  "/protocols/tcp",
+                  "The three-way handshake, sequence numbers and teardown, decoded.",
+                  "Open TCP",
+                ],
+                [
+                  "Start with TLS",
+                  "/protocols/tls",
+                  "A ClientHello field by field, then the one-round-trip handshake.",
+                  "Open TLS",
+                ],
               ] as const
             ).map(([t, h, d, c], i) => (
               <Link key={h} href={h} className="hm-link" style={{ ["--i" as string]: i }}>
@@ -289,7 +362,10 @@ export default function Home() {
               <h2 id="h-ac">
                 Go <em>deeper.</em>
               </h2>
-              <p>The original design-interview tracks: architecture case studies, object design, diagrams, patterns and data systems.</p>
+              <p>
+                The original design-interview tracks: architecture case studies, object design,
+                diagrams, patterns and data systems.
+              </p>
             </div>
             <ArtCards />
           </div>
@@ -315,7 +391,10 @@ export default function Home() {
               <h2 id="h-api">
                 Build it. <em>Call it.</em>
               </h2>
-              <p>Everything API-related, kept apart from the academy: playgrounds, the four services behind them, a reference and a live request runner.</p>
+              <p>
+                Everything API-related, kept apart from the academy: playgrounds, the four services
+                behind them, a reference and a live request runner.
+              </p>
             </div>
             <ArtApi />
           </div>
@@ -340,7 +419,11 @@ export default function Home() {
               <h2 id="h-scale">
                 Scale it. <em>Watch the CPU.</em>
               </h2>
-              <p>How a core, a thread and an event loop really serve requests, where Fastify and FastAPI hit their ceilings, and a live Azure Kubernetes map from zero to a million users with the vertical breakpoint marked.</p>
+              <p>
+                How a core, a thread and an event loop really serve requests, where Fastify and
+                FastAPI hit their ceilings, and a live Azure Kubernetes map from zero to a million
+                users with the vertical breakpoint marked.
+              </p>
             </div>
             <ArtCluster />
           </div>
@@ -408,7 +491,10 @@ export default function Home() {
             <Link href="/world">World map</Link>
           </nav>
         </div>
-        <p className="hm-fine">Built to be read, stepped through and kept offline. Progress is saved in your browser only.</p>
+        <p className="hm-fine">
+          Built to be read, stepped through and kept offline. Progress is saved in your browser
+          only.
+        </p>
         <a href="#top" className="hm-top-link">
           Back to top ↑
         </a>

@@ -27,7 +27,13 @@ function Search({ items, onClose }: { items: SearchItem[]; onClose: () => void }
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => input.current?.focus(), []);
-  useEffect(() => list.current?.querySelector<HTMLElement>(`[data-i="${idx}"]`)?.scrollIntoView({ block: "nearest" }), [idx]);
+  useEffect(
+    () =>
+      list.current
+        ?.querySelector<HTMLElement>(`[data-i="${idx}"]`)
+        ?.scrollIntoView({ block: "nearest" }),
+    [idx],
+  );
 
   const results = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -50,7 +56,13 @@ function Search({ items, onClose }: { items: SearchItem[]; onClose: () => void }
 
   return (
     <div className="hm-overlay">
-      <button type="button" className="hm-overlay-bg" aria-label="Close search" tabIndex={-1} onClick={onClose} />
+      <button
+        type="button"
+        className="hm-overlay-bg"
+        aria-label="Close search"
+        tabIndex={-1}
+        onClick={onClose}
+      />
       <div className="hm-search" role="dialog" aria-modal="true" aria-label="Search the whole site">
         <input
           ref={input}
@@ -75,7 +87,14 @@ function Search({ items, onClose }: { items: SearchItem[]; onClose: () => void }
         <ul ref={list} role="listbox">
           {results.length === 0 && <li className="empty">Nothing matches “{q}”.</li>}
           {results.map((r, i) => (
-            <li key={r.href} data-i={i} role="option" aria-selected={i === idx} className={i === idx ? "on" : ""} onMouseEnter={() => setIdx(i)}>
+            <li
+              key={r.href}
+              data-i={i}
+              role="option"
+              aria-selected={i === idx}
+              className={i === idx ? "on" : ""}
+              onMouseEnter={() => setIdx(i)}
+            >
               <Link href={r.href} onClick={onClose}>
                 <span className="tag">{r.group}</span>
                 <span className="t">{r.title}</span>
@@ -108,7 +127,8 @@ export function HomeHeader({ items }: { items: SearchItem[] }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      const typing = el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
+      const typing =
+        el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((o) => !o);
@@ -123,7 +143,9 @@ export function HomeHeader({ items }: { items: SearchItem[] }) {
 
   // highlight the section being read
   useEffect(() => {
-    const els = sections.map(([id]) => document.getElementById(id)).filter((e): e is HTMLElement => Boolean(e));
+    const els = sections
+      .map(([id]) => document.getElementById(id))
+      .filter((e): e is HTMLElement => Boolean(e));
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
@@ -147,29 +169,72 @@ export function HomeHeader({ items }: { items: SearchItem[] }) {
           </Link>
           <nav aria-label="Main">
             {sections.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className={active === id ? "on" : ""} aria-current={active === id ? "location" : undefined}>
+              <a
+                key={id}
+                href={`#${id}`}
+                className={active === id ? "on" : ""}
+                aria-current={active === id ? "location" : undefined}
+              >
                 {label}
               </a>
             ))}
             <a href="#sitemap">Site map</a>
           </nav>
           <div className="hm-tools">
-            <button type="button" className="hm-search-btn" onClick={() => setOpen(true)} aria-label="Search the whole site">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <button
+              type="button"
+              className="hm-search-btn"
+              onClick={() => setOpen(true)}
+              aria-label="Search the whole site"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="15"
+                height="15"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.5-3.5" />
               </svg>
               <span>Search</span>
               <kbd>⌘K</kbd>
             </button>
-            <button type="button" className="hm-icon" aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} onClick={() => setPrefs({ theme: dark ? "light" : "dark" })}>
+            <button
+              type="button"
+              className="hm-icon"
+              aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+              onClick={() => setPrefs({ theme: dark ? "light" : "dark" })}
+            >
               {dark ? (
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="17"
+                  height="17"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
                   <circle cx="12" cy="12" r="4" />
                   <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
                 </svg>
               ) : (
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="17"
+                  height="17"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
                 </svg>
               )}
