@@ -410,7 +410,7 @@
   line-height: 1.6;
   color: var(--h-muted);
 }
-.hm-facts {
+.hm .hm-facts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 30px;
@@ -1061,4 +1061,25 @@ html:has(.hm) {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
+}
+
+/* the .hm ul / .hm p resets outrank single-class margins, so spacing is restated here */
+.hm .hm-block-head p {
+  margin-top: 14px;
+}
+.hm .hm-modules {
+  margin-top: 20px;
+}
+/* dark theme: keep the logo mark dark with a lime letter so it stays readable */
+:root[data-lab-theme="dark"] .hm .hm-mark {
+  background: #0d0b12;
+  color: var(--h-lime);
+  border: 1px solid #3a3550;
+}
+:root[data-lab-theme="dark"] .hm .hm-hero h1 em {
+  background: linear-gradient(
+    transparent 62%,
+    color-mix(in srgb, var(--h-lime) 35%, transparent) 62% 92%,
+    transparent 92%
+  );
 }
