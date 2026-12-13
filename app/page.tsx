@@ -127,6 +127,12 @@ export default function Home() {
     ...academy.map(([title, href, meta]) => ({ title, href, group: "Academy", meta })),
     ...apiLab.map(([title, href, meta]) => ({ title, href, group: "API Lab", meta })),
     ...scalingLab.map(([title, href, meta]) => ({ title, href, group: "Scaling Lab", meta })),
+    {
+      title: "Attention Is All You Need, explained",
+      href: "/transformer",
+      group: "Transformer Lab",
+      meta: "Self-attention, positional encoding, cosine vs dot product vs Euclidean, next-word prediction",
+    },
   ];
 
   const lessons = designLessons.length + protocolLessons.length;
@@ -190,6 +196,11 @@ export default function Home() {
                     ["Academy", "/learn", "High-level and low-level design, object design"],
                     ["API Lab", "/api-lab", "REST, public APIs and GenAI backends"],
                     ["Scaling Lab", "/scaling-lab", "CPU, async and Kubernetes capacity"],
+                    [
+                      "Transformer Lab",
+                      "/transformer",
+                      "Attention explained, animated, next-word prediction",
+                    ],
                   ] as const
                 ).map(([title, href, desc]) => (
                   <li key={href}>
@@ -526,6 +537,7 @@ export default function Home() {
           </nav>
           <nav aria-label="More pages">
             <h3>More</h3>
+            <Link href="/transformer">Transformer Lab</Link>
             <Link href="/world">World map</Link>
           </nav>
         </div>

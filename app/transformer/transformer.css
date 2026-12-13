@@ -1,0 +1,543 @@
+/* Transformer Lab: extends the Scaling Lab language (.sl) with the pieces animations need. */
+.tf {
+  --tf-q: #6c42ef;
+  --tf-k: #e08a00;
+  --tf-v: #0f9f6e;
+  --tf-a: #6c42ef;
+  --tf-b: #e5484d;
+}
+.tf .sl-hero h1 {
+  max-width: 18ch;
+}
+
+/* reveal on scroll: opacity and transform only */
+.tf-rise {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.6s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 0.6s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.tf-rise.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* signed vector bars */
+.tf-vec {
+  display: grid;
+  gap: 5px;
+}
+.tf-vrow {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.tf-vrow span:first-child {
+  color: var(--muted);
+}
+.tf-vrow b {
+  text-align: right;
+  font-weight: 600;
+}
+.tf-sbar {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--sl-soft);
+  overflow: hidden;
+}
+.tf-sbar .mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--sl-line2);
+}
+.tf-sbar i:not(.mid) {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 50%;
+  border-radius: 5px;
+  transition: transform 0.55s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.tf-sbar .pos {
+  left: 50%;
+  transform-origin: left center;
+  background: var(--purple);
+}
+.tf-sbar .neg {
+  right: 50%;
+  transform-origin: right center;
+  background: var(--sl-bad);
+}
+.tf-pbar {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--sl-soft);
+  overflow: hidden;
+}
+.tf-pbar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--purple);
+  transform-origin: left center;
+  transition: transform 0.55s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/* token chips */
+.tf-toks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tf-tok {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 56px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--sl-panel);
+  font: 600 15px var(--mono);
+  cursor: pointer;
+  color: var(--ink);
+  transition:
+    border-color 0.2s,
+    transform 0.2s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 0.2s;
+}
+.tf-tok small {
+  font-weight: 500;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.tf-tok:hover {
+  transform: translateY(-2px);
+}
+.tf-tok[aria-pressed="true"] {
+  border-color: var(--purple);
+  background: var(--sl-purple-soft);
+}
+.tf-tok.future {
+  opacity: 0.45;
+}
+
+/* similarity plane */
+.tf-plane {
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 1;
+  touch-action: none;
+  background: var(--sl-panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  user-select: none;
+}
+.tf-handle {
+  cursor: grab;
+}
+.tf-handle:active {
+  cursor: grabbing;
+}
+.tf-measures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.tf-measure {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sl-panel);
+  padding: 12px 14px;
+}
+.tf-measure h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tf-measure b {
+  display: block;
+  font: 700 26px/1.1 var(--mono);
+  letter-spacing: -0.03em;
+}
+.tf-measure small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.tf-measure.hot {
+  border-color: var(--purple);
+}
+
+/* attention arcs and matrix */
+.tf-arcs {
+  width: 100%;
+  height: 120px;
+  display: block;
+}
+.tf-arcs path {
+  fill: none;
+  stroke: var(--purple);
+  stroke-linecap: round;
+  transition:
+    stroke-opacity 0.5s,
+    stroke-width 0.5s;
+}
+.tf-tokrow {
+  display: grid;
+  gap: 8px;
+}
+.tf-tokrow .tf-tok {
+  min-width: 0;
+}
+.tf-matrix {
+  display: grid;
+  gap: 3px;
+  font: 600 11px var(--mono);
+}
+.tf-mrow {
+  display: grid;
+  gap: 3px;
+}
+.tf-cell {
+  position: relative;
+  min-height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--sl-soft);
+  color: var(--ink);
+  overflow: hidden;
+}
+.tf-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--purple);
+  opacity: var(--a, 0);
+  transition: opacity 0.5s;
+}
+.tf-cell span {
+  position: relative;
+  mix-blend-mode: normal;
+}
+.tf-cell.masked {
+  background: repeating-linear-gradient(45deg, var(--sl-soft) 0 4px, transparent 4px 8px);
+  color: var(--muted);
+}
+.tf-cell.lab {
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tf-mrow.sel .tf-cell:not(.lab) {
+  outline: 2px solid var(--purple);
+  outline-offset: -2px;
+}
+.tf-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.tf-steps .sl-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.tf-colhide {
+  display: none;
+}
+
+/* architecture diagram */
+.tf-arch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+}
+.tf-arch.solo {
+  grid-template-columns: minmax(0, 420px);
+  justify-content: center;
+}
+.tf-col {
+  display: grid;
+  gap: 8px;
+  align-content: end;
+}
+.tf-col h4 {
+  margin: 0 0 2px;
+  text-align: center;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tf-box {
+  display: block;
+  width: 100%;
+  position: relative;
+  border: 1.5px solid var(--sl-line2);
+  border-radius: 10px;
+  background: var(--sl-panel);
+  padding: 10px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  color: var(--ink);
+  transition:
+    border-color 0.25s,
+    background-color 0.25s,
+    transform 0.25s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.tf-box small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.tf-box.attn {
+  background: var(--sl-purple-soft);
+}
+.tf-box.ffn {
+  background: #e8f6ef;
+}
+.tf-box.norm {
+  background: var(--sl-soft);
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+.tf-box.io {
+  background: #fff6dc;
+}
+.tf-box:hover {
+  transform: translateY(-1px);
+}
+.tf-box.live {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--purple) 28%, transparent);
+  transform: scale(1.02);
+}
+.tf-box.sel {
+  border-color: var(--ink);
+}
+.tf-stack {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1.5px dashed var(--sl-line2);
+  border-radius: 14px;
+  position: relative;
+}
+.tf-stack .nx {
+  position: absolute;
+  right: 12px;
+  top: -11px;
+  background: var(--paper);
+  padding: 0 8px;
+  font: 600 12px var(--mono);
+  color: var(--muted);
+}
+.tf-arrow {
+  text-align: center;
+  color: var(--muted);
+  line-height: 1;
+  font-size: 14px;
+}
+.tf-detail {
+  margin-top: 14px;
+}
+.tf-detail h3 {
+  margin-bottom: 6px;
+}
+.tf-detail p {
+  margin: 4px 0 0;
+}
+
+/* next-word pipeline */
+.tf-rail {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tf-rail button {
+  border: 1px solid var(--line);
+  background: var(--sl-panel);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: 600 12px var(--sans, inherit);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.tf-rail button[aria-current="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.tf-rail button.done {
+  color: var(--ink);
+  border-color: var(--sl-line2);
+}
+.tf-stage {
+  animation: tf-stage 0.45s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+@keyframes tf-stage {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.tf-formula {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--sl-soft);
+  font: 600 13px var(--mono);
+  overflow-wrap: anywhere;
+}
+.tf-wheel {
+  position: relative;
+  display: flex;
+  height: 30px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.tf-wheel i {
+  display: block;
+  height: 100%;
+  border-right: 1px solid var(--paper);
+}
+.tf-pin {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 3px;
+  background: var(--ink);
+  border-radius: 2px;
+  left: 0;
+  transition: left 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tf-out {
+  font: 600 20px var(--mono);
+}
+.tf-out em {
+  font-style: normal;
+  background: color-mix(in srgb, var(--lime) 70%, transparent);
+  padding: 0 4px;
+  border-radius: 4px;
+  animation: tf-stage 0.5s both;
+}
+
+/* positional encoding heatmap */
+.tf-heat {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  display: block;
+  background: var(--sl-panel);
+}
+.tf-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tf-legend i {
+  display: block;
+  width: 120px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #e5484d, #f6f4ef, #6c42ef);
+}
+.tf-table-tight td,
+.tf-table-tight th {
+  padding: 8px 10px;
+}
+.tf-steps-list {
+  counter-reset: s;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tf-steps-list li {
+  counter-increment: s;
+  position: relative;
+  padding-left: 40px;
+  line-height: 1.5;
+}
+.tf-steps-list li::before {
+  content: counter(s);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 12px var(--mono);
+}
+
+@media (max-width: 760px) {
+  .tf-measures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tf-arch {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tf-vrow {
+    grid-template-columns: 78px minmax(0, 1fr) 42px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-rise,
+  .tf-stage,
+  .tf-sbar i,
+  .tf-pbar i,
+  .tf-pin {
+    transition: none;
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tf-sim {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .tf-sim {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.tf .sl-btn {
+  white-space: normal;
+  text-align: left;
+}
