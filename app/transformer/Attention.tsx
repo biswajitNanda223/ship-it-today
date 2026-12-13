@@ -160,8 +160,8 @@ export function AttentionLab() {
           <thead>
             <tr>
               <th>key token</th>
-              <th>key k</th>
-              <th>value v</th>
+              <th className="kk">key k</th>
+              <th className="vk">value v</th>
               {cols.score && <th>q·k</th>}
               {cols.scale && <th>÷ √{D_MODEL}</th>}
               {cols.mask && <th>masked</th>}

@@ -129,3 +129,17 @@ test("dot products spread as sqrt(d_k)", () => {
   assert.ok(Math.abs(s4 - 2) < 0.2, String(s4));
   assert.ok(Math.abs(s64 - 8) < 0.6, String(s64));
 });
+
+test("an encoder sees the future, a decoder does not", async () => {
+  const { futureShare } = await import("../app/transformer/math");
+  const causal = futureShare(forward(undefined, true).weights);
+  const full = futureShare(forward(undefined, false).weights);
+  causal.forEach((x) => assert.equal(x, 0));
+  assert.equal(full[full.length - 1], 0, "the last token has nothing to its right");
+  full.slice(0, -1).forEach((x) => assert.ok(x > 0 && x < 1));
+  assert.ok(full[0] > full[3], "earlier tokens have more tokens to their right");
+  // the same word gets a different vector when it can see what follows
+  const a = forward(undefined, true).headOut[1];
+  const b = forward(undefined, false).headOut[1];
+  assert.ok(a.some((x, i) => Math.abs(x - b[i]) > 1e-6));
+});

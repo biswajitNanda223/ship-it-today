@@ -4,6 +4,8 @@ import { Architecture } from "./Architecture";
 import { AttentionLab, MaskDiagram, MultiHead } from "./Attention";
 import { PositionalEncodingLab, TokenEmbed } from "./Embeddings";
 import { NextWord } from "./NextWord";
+import { FamiliesLab, LeakDemo } from "./Families";
+import { HeroViz } from "./HeroViz";
 import { Identities, ScaleDemo, SimilarityLab, SimilarityTable } from "./Similarity";
 
 export const metadata: Metadata = {
@@ -20,6 +22,7 @@ const sections = [
   ["attention", "Self-attention"],
   ["heads", "Heads & masks"],
   ["arch", "Architecture"],
+  ["families", "Encoder vs decoder"],
   ["predict", "Predict a word"],
   ["compare", "Compare"],
 ] as const;
@@ -28,18 +31,43 @@ export default function TransformerPage() {
   return (
     <>
       <header className="sl-hero shell">
-        <span className="sl-kicker">
-          Transformer Lab · “Attention Is All You Need” (Vaswani et al., 2017)
-        </span>
-        <h1>
-          How a transformer <em>reads and predicts</em> the next word
-        </h1>
-        <p>
-          From raw text to one predicted word, with every step animated: embeddings, positional
-          encoding, three ways to measure similarity, self-attention, multi-head attention, the full
-          architecture and sampling. Numbers on screen come from real code, running a tiny
-          hand-weighted model you can inspect.
-        </p>
+        <div className="tf-hero">
+          <div>
+            <span className="sl-kicker">
+              Transformer Lab · “Attention Is All You Need” (Vaswani et al., 2017)
+            </span>
+            <h1>
+              How a transformer <em>reads and predicts</em> the next word
+            </h1>
+            <p>
+              From raw text to one predicted word, with every step animated: embeddings, positional
+              encoding, three ways to measure similarity, self-attention, multi-head attention, the
+              full architecture, encoder-only vs decoder-only models, and sampling. Numbers on
+              screen come from real code running a tiny hand-weighted model you can inspect.
+            </p>
+          </div>
+          <HeroViz />
+        </div>
+        <div className="tf-tldr">
+          <div>
+            <b>Parallel</b>
+            <span>Every word looks at every other word at once, not one after another.</span>
+          </div>
+          <div>
+            <b>Similarity</b>
+            <span>Relevance is a scaled dot product of a query with each key.</span>
+          </div>
+          <div>
+            <b>Three families</b>
+            <span>
+              Encoder-only, decoder-only and encoder–decoder differ mainly by the attention mask.
+            </span>
+          </div>
+          <div>
+            <b>One word at a time</b>
+            <span>The model predicts a single next token, appends it and repeats.</span>
+          </div>
+        </div>
       </header>
       <SubNav sections={sections} ariaLabel="Sections on this page" />
       <div className="shell">
@@ -199,6 +227,13 @@ export default function TransformerPage() {
               </tbody>
             </table>
           </div>
+          <div className="tf-key">
+            <b>Key idea</b>
+            <p>
+              Meaning lives in the embedding vector. Words are never stored as letters, only as
+              learned numbers.
+            </p>
+          </div>
         </section>
 
         <section id="position" className="sl-sec">
@@ -256,6 +291,13 @@ export default function TransformerPage() {
               </tbody>
             </table>
           </div>
+          <div className="tf-key">
+            <b>Key idea</b>
+            <p>
+              Order comes from adding a position code to each embedding. Meaning and position travel
+              together in one vector.
+            </p>
+          </div>
         </section>
 
         <section id="similarity" className="sl-sec">
@@ -270,9 +312,9 @@ export default function TransformerPage() {
             <SimilarityLab />
           </div>
           <SimilarityTable />
-          <h3 style={{ marginTop: 28 }}>How the three are connected</h3>
+          <h3 className="tf-h3">How the three are connected</h3>
           <Identities />
-          <h3 style={{ marginTop: 28 }}>Why attention divides by √d_k</h3>
+          <h3 className="tf-h3">Why attention divides by √d_k</h3>
           <p className="sl-sub" style={{ marginTop: 6 }}>
             Transformers use the plain dot product for speed, but the dot product grows with the
             vector size. Scaling by √d_k keeps scores in a range where softmax can still mix several
@@ -286,6 +328,13 @@ export default function TransformerPage() {
               the default because it ignores length. For clustering and nearest-neighbour on
               features that have meaningful scale, use Euclidean distance. If your vectors are
               normalised the three give the same ranking.
+            </p>
+          </div>
+          <div className="tf-key">
+            <b>Key idea</b>
+            <p>
+              Attention scores are dot products. Cosine ignores length, distance cares about it, and
+              on normalised vectors all three rank the same way.
             </p>
           </div>
         </section>
@@ -309,6 +358,13 @@ export default function TransformerPage() {
               three learned matrices W_Q, W_K, W_V.
             </p>
           </div>
+          <div className="tf-key">
+            <b>Key idea</b>
+            <p>
+              Attention is a soft lookup: compare the query with every key, turn the scores into
+              weights, and blend the values.
+            </p>
+          </div>
         </section>
 
         <section id="heads" className="sl-sec">
@@ -325,9 +381,16 @@ export default function TransformerPage() {
             Real models learn what each head specialises in: syntax, coreference, copying earlier
             text. The paper used h = 8 heads of d_k = 64 inside d_model = 512.
           </p>
-          <h3 style={{ marginTop: 26 }}>Who may look at whom: masking</h3>
+          <h3 className="tf-h3">Who may look at whom: masking</h3>
           <div className="sl-mt">
             <MaskDiagram />
+          </div>
+          <div className="tf-key">
+            <b>Key idea</b>
+            <p>
+              Heads give the model several views at once. The mask decides who is allowed to look at
+              whom, and that one choice is what separates encoder models from decoder models.
+            </p>
           </div>
         </section>
 
@@ -341,42 +404,6 @@ export default function TransformerPage() {
           </p>
           <div className="sl-mt">
             <Architecture />
-          </div>
-          <div className="sl-card sl-scroll sl-mt">
-            <table className="tf-table-tight">
-              <thead>
-                <tr>
-                  <th>Family</th>
-                  <th>Uses</th>
-                  <th>Attention</th>
-                  <th>Good at</th>
-                  <th>Examples</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="k">Encoder-only</td>
-                  <td>Encoder stack</td>
-                  <td>Full (both directions)</td>
-                  <td>Understanding: classification, search embeddings</td>
-                  <td>BERT, RoBERTa</td>
-                </tr>
-                <tr>
-                  <td className="k">Decoder-only</td>
-                  <td>Decoder stack without cross-attention</td>
-                  <td>Causal</td>
-                  <td>Generating text, chat, code</td>
-                  <td>GPT, Llama, Claude-style LLMs</td>
-                </tr>
-                <tr>
-                  <td className="k">Encoder–decoder</td>
-                  <td>Both, joined by cross-attention</td>
-                  <td>Full, causal and cross</td>
-                  <td>Translation, summarisation</td>
-                  <td>Original Transformer, T5, BART</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
           <div className="sl-card sl-scroll sl-mt">
             <table className="tf-table-tight">
@@ -428,10 +455,183 @@ export default function TransformerPage() {
               </tbody>
             </table>
           </div>
+          <div className="tf-key">
+            <b>Key idea</b>
+            <p>
+              The block is always the same: attention, then a feed-forward network, each wrapped in
+              a residual connection and normalisation. Stack it N times.
+            </p>
+          </div>
+        </section>
+
+        <section id="families" className="sl-sec">
+          <span className="sl-kicker">8 · Encoder-only vs decoder-only vs encoder–decoder</span>
+          <h2>Same blocks, different mask, different job</h2>
+          <p className="sl-sub">
+            All three families are built from the same attention blocks. They differ in{" "}
+            <b>which tokens may look at which</b>, in <b>how they are trained</b>, and so in{" "}
+            <b>what they are good at</b>. Switch between them to see who attends to whom.
+          </p>
+          <div className="sl-mt">
+            <FamiliesLab />
+          </div>
+          <h3 className="tf-h3">The same sentence under two attention rules</h3>
+          <LeakDemo />
+          <h3 className="tf-h3">Side-by-side differences</h3>
+          <div className="sl-card sl-scroll sl-mt">
+            <table className="tf-table-tight">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>Encoder-only</th>
+                  <th>Decoder-only</th>
+                  <th>Encoder–decoder</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="k">Also called</td>
+                  <td>Bidirectional, auto-encoding</td>
+                  <td>Autoregressive, causal language model</td>
+                  <td>Sequence-to-sequence (seq2seq)</td>
+                </tr>
+                <tr>
+                  <td className="k">Blocks used</td>
+                  <td>Encoder stack</td>
+                  <td>Decoder stack, no cross-attention</td>
+                  <td>Both stacks joined by cross-attention</td>
+                </tr>
+                <tr>
+                  <td className="k">Who sees whom</td>
+                  <td>Every token sees every token, left and right</td>
+                  <td>Each token sees only itself and earlier tokens</td>
+                  <td>Encoder: full. Decoder: causal plus full view of the source</td>
+                </tr>
+                <tr>
+                  <td className="k">Training objective</td>
+                  <td>Masked-token prediction: hide about 15% of the tokens and recover them</td>
+                  <td>Next-token prediction at every position</td>
+                  <td>
+                    Denoising or text-to-text: rebuild corrupted spans (T5), rewrite or translate
+                    (BART, MT)
+                  </td>
+                </tr>
+                <tr>
+                  <td className="k">What it outputs</td>
+                  <td>
+                    A contextual vector for every token (plus a pooled vector for the whole text)
+                  </td>
+                  <td>A probability distribution over the next token</td>
+                  <td>A generated output sequence</td>
+                </tr>
+                <tr>
+                  <td className="k">Generates text?</td>
+                  <td>Not natively</td>
+                  <td>Yes, one token at a time</td>
+                  <td>Yes, one token at a time</td>
+                </tr>
+                <tr>
+                  <td className="k">Cost at inference</td>
+                  <td>One parallel pass over the input</td>
+                  <td>One pass per new token, sped up by the KV cache</td>
+                  <td>One encoder pass, then one decoder pass per new token</td>
+                </tr>
+                <tr>
+                  <td className="k">Typical tasks</td>
+                  <td>
+                    Classification, named entities, semantic search embeddings, reranking,
+                    extractive QA
+                  </td>
+                  <td>Chat, writing, code, reasoning, few-shot prompting</td>
+                  <td>Translation, summarisation, rewriting, speech to text</td>
+                </tr>
+                <tr>
+                  <td className="k">Example models</td>
+                  <td>BERT, RoBERTa, DeBERTa, sentence-embedding models</td>
+                  <td>GPT family, Llama, Mistral, Qwen</td>
+                  <td>T5, BART, Whisper, the original Transformer</td>
+                </tr>
+                <tr>
+                  <td className="k">Typical size</td>
+                  <td>BERT-base 110M, BERT-large 340M parameters</td>
+                  <td>GPT-2 small 124M up to hundreds of billions</td>
+                  <td>T5-base about 220M up to 11B</td>
+                </tr>
+                <tr>
+                  <td className="k">Main weakness</td>
+                  <td>Cannot write long text. BERT reads at most 512 tokens</td>
+                  <td>Cannot use words to the right when understanding a fixed text</td>
+                  <td>Two stacks to train and serve, more complex</td>
+                </tr>
+                <tr>
+                  <td className="k">Why people pick it</td>
+                  <td>Cheap, accurate vectors for understanding and search</td>
+                  <td>One simple objective that scales and handles many tasks by prompting</td>
+                  <td>Strong when input and output are clearly different texts</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 className="tf-h3">Which one should you use?</h3>
+          <div className="sl-card sl-scroll sl-mt">
+            <table className="tf-table-tight">
+              <thead>
+                <tr>
+                  <th>Your task</th>
+                  <th>Best fit</th>
+                  <th>Why</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="k">Chat assistant, code generation, writing</td>
+                  <td>Decoder-only</td>
+                  <td>Generates fluently and follows instructions in the prompt.</td>
+                </tr>
+                <tr>
+                  <td className="k">Semantic search or RAG retrieval</td>
+                  <td>Encoder-only (embedding model)</td>
+                  <td>One cheap vector per document or query, compared with cosine similarity.</td>
+                </tr>
+                <tr>
+                  <td className="k">Reranking search results</td>
+                  <td>Encoder-only (cross-encoder)</td>
+                  <td>Reads query and document together with full attention.</td>
+                </tr>
+                <tr>
+                  <td className="k">Tagging, sentiment, entity extraction</td>
+                  <td>Encoder-only, or a small decoder with a prompt</td>
+                  <td>Needs a label per text or token, no generation.</td>
+                </tr>
+                <tr>
+                  <td className="k">Translation, summarisation</td>
+                  <td>Encoder–decoder, or a decoder-only LLM</td>
+                  <td>
+                    Input and output are different texts. LLMs now match or beat dedicated models at
+                    scale.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="k">Speech to text</td>
+                  <td>Encoder–decoder (Whisper)</td>
+                  <td>The encoder reads audio, the decoder writes the transcript.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="tf-key">
+            <b>Key idea</b>
+            <p>
+              Encoders understand, decoders generate. An encoder sees the whole text in both
+              directions and produces rich vectors. A decoder is not allowed to peek right, which is
+              exactly what lets it write one word at a time. Today most large language models are
+              decoder-only because one next-word objective scales simply and covers many tasks.
+            </p>
+          </div>
         </section>
 
         <section id="predict" className="sl-sec">
-          <span className="sl-kicker">8 · Predicting the next word</span>
+          <span className="sl-kicker">9 · Predicting the next word</span>
           <h2>One forward pass, end to end</h2>
           <p className="sl-sub">
             Follow “the cat sat on the …” through every stage of the toy model. Use the stage
@@ -472,7 +672,7 @@ export default function TransformerPage() {
         </section>
 
         <section id="compare" className="sl-sec">
-          <span className="sl-kicker">9 · Cheat sheet</span>
+          <span className="sl-kicker">10 · Cheat sheet</span>
           <h2>Everything on one screen</h2>
           <div className="sl-card sl-scroll sl-mt">
             <table className="tf-table-tight">

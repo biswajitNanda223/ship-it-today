@@ -243,3 +243,8 @@ export function decode(logits: Vec, temperature: number, topK: number, topP: num
     pFinal: kept.has(i) ? probs[i] / total : 0,
   }));
 }
+
+/** For each row, the share of attention that goes to tokens to the right (the "future"). 0 under a causal mask. */
+export function futureShare(weights: Mat): number[] {
+  return weights.map((row, i) => row.slice(i + 1).reduce((a, b) => a + b, 0));
+}
